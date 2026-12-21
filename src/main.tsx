@@ -142,7 +142,7 @@ function App() {
   const [active, setActive] = useState("home");
   useEffect(() => {
     const track = () => {
-      const section = ["contact", "skills", "about", "projects"].find(
+      const section = ["contact", "projects", "skills", "about"].find(
         (id) =>
           document.getElementById(id)!.getBoundingClientRect().top <
           innerHeight * 0.48,
@@ -161,7 +161,7 @@ function App() {
             ZK<b>.</b>
           </a>
           <nav className={open ? "open" : ""}>
-            {["Home", "Projects", "About", "Skills"].map((item) => (
+            {["Home", "About", "Skills", "Projects"].map((item) => (
               <a
                 key={item}
                 href={"#" + item.toLowerCase()}
@@ -243,8 +243,52 @@ function App() {
             </div>
           </div>
         </section>
+        <section className="wrap block bio" id="about">
+          <img src={portrait} loading="lazy" alt="Zaabu Kyabayinze" />
+          <div>
+            <small>01 / About me</small>
+            <h2>
+              Hi, I’m Zaabu<b>.</b>
+            </h2>
+            <p>
+              I study computer science at Rowan University. I like building
+              interfaces that help people make sense of data, whether that means
+              browsing space photography or tracing a series of security alerts.
+            </p>
+            <p>
+              My current interests include software architecture, accessible
+              interfaces and the systems behind them.
+            </p>
+            <div id="skills">
+              <small>02 / Skills</small>
+              <div className="tags">
+                {[
+                  "React",
+                  "TypeScript",
+                  "Three.js",
+                  "JavaScript",
+                  "HTML",
+                  "CSS",
+                  "Python",
+                  "GitHub",
+                  "IntelliJ",
+                  "BlueJ",
+                  "Microsoft Access",
+                  "Excel",
+                  "Project management",
+                  "Teamwork",
+                  "Leadership",
+                  "Problem solving",
+                  "Critical thinking",
+                ].map((s) => (
+                  <span key={s}>{s}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
         <section id="projects" className="wrap block">
-          <small>01 / Projects</small>
+          <small>03 / Projects</small>
           <h2>
             Selected work<b>.</b>
           </h2>
@@ -271,50 +315,6 @@ function App() {
                 )}
               </article>
             ))}
-          </div>
-        </section>
-        <section className="wrap block bio" id="about">
-          <img src={portrait} loading="lazy" alt="Zaabu Kyabayinze" />
-          <div>
-            <small>02 / About me</small>
-            <h2>
-              Hi, I’m Zaabu<b>.</b>
-            </h2>
-            <p>
-              I study computer science at Rowan University. I like building
-              interfaces that help people make sense of data, whether that means
-              browsing space photography or tracing a series of security alerts.
-            </p>
-            <p>
-              My current interests include software architecture, accessible
-              interfaces and the systems behind them.
-            </p>
-            <div id="skills">
-              <small>03 / Skills</small>
-              <div className="tags">
-                {[
-                  "React",
-                  "TypeScript",
-                  "Three.js",
-                  "JavaScript",
-                  "HTML",
-                  "CSS",
-                  "Python",
-                  "GitHub",
-                  "IntelliJ",
-                  "BlueJ",
-                  "Microsoft Access",
-                  "Excel",
-                  "Project management",
-                  "Teamwork",
-                  "Leadership",
-                  "Problem solving",
-                  "Critical thinking",
-                ].map((s) => (
-                  <span key={s}>{s}</span>
-                ))}
-              </div>
-            </div>
           </div>
         </section>
         <section className="wrap block contact" id="contact">
