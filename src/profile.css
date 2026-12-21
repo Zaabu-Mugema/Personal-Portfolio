@@ -178,18 +178,25 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scan-beam {
+  /* The scanner is the leading edge of the blur, so they move together. */
+  .profile.armed .scan-beam {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+  }
+  .scan-beam::before {
+    content: "";
     position: absolute;
     inset: 0 0 auto;
     height: 2px;
     background: #dbffeb;
     box-shadow:
-      0 0 9px 3px #3bff9c66,
+      0 0 9px 3px #3bff9c99,
       0 -13px 34px 8px #38ff9e33;
-    opacity: 0;
   }
-  .revealed .scan-beam {
-    animation: sweep-id 1.1s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+  .profile.armed .revealed .scan-beam {
+    animation: sweep-id 2.2s linear forwards;
   }
   .profile.armed .profile-info [data-reveal]:not(.revealed):not(:focus) {
     opacity: 0;
@@ -211,16 +218,11 @@
   }
 }
 @keyframes sweep-id {
-  0% {
-    top: 0;
-    opacity: 0;
+  from {
+    transform: translateY(0);
   }
-  8%,
-  90% {
-    opacity: 1;
-  }
-  100% {
-    top: 100%;
-    opacity: 0;
+  to {
+    transform: translateY(100%);
+    visibility: hidden;
   }
 }
