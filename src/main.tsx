@@ -1,3 +1,5 @@
+import { Intro } from "./Intro";
+import { useCallback } from "react";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -137,6 +139,12 @@ function Studio() {
   );
 }
 function App() {
+  const [intro, showIntro] = useState(
+    () =>
+      (!location.hash || location.hash === "#home") &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const finishIntro = useCallback(() => showIntro(false), []);
   const [open, toggle] = useState(false);
   const [copied, setCopied] = useState(false);
   const [active, setActive] = useState("home");
@@ -155,6 +163,7 @@ function App() {
   }, []);
   return (
     <>
+      {intro && <Intro done={finishIntro} />}
       <header>
         <div className="wrap bar">
           <a href="#home" className="logo" onClick={() => toggle(false)}>
@@ -359,6 +368,15 @@ function App() {
         </section>
       </main>
       <footer className="wrap">
+        <button
+          onClick={() => {
+            window.scrollTo({ top: 0, behavior: "instant" });
+            history.replaceState(null, "", "#home");
+            showIntro(true);
+          }}
+        >
+          Replay intro
+        </button>
         © {new Date().getFullYear()} Zaabu Kyabayinze
         <a href="#home">
           Back to top <ArrowUp size={17} />

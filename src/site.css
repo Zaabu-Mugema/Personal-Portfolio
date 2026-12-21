@@ -535,3 +535,10 @@ footer {
     transition: none !important;
   }
 }
+footer {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+#root {
+  background: #090913;
+}

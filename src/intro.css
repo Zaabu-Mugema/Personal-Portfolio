@@ -1,0 +1,246 @@
+html:has(.boot[open]) {
+  overflow: hidden;
+}
+.boot {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  background: #000;
+  color: #55ffa1;
+  font:
+    14px/1.5 Consolas,
+    monospace;
+  --signal: #55ffa1;
+}
+.boot::backdrop {
+  background: transparent;
+}
+.boot[open] {
+  display: grid;
+  place-items: center;
+}
+.boot.dissolve {
+  animation: dissolve 0.78s ease both;
+}
+.console {
+  width: min(86vw, 410px);
+  position: relative;
+  text-align: center;
+  animation: boot-in 0.65s both;
+}
+.dust {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: boot-in 0.8s both;
+}
+.dust i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: var(--signal);
+  box-shadow: 0 0 5px #12ff6e;
+  animation: float-up 8s linear infinite;
+}
+.dust i:nth-child(3n) {
+  width: 1px;
+  height: 5px;
+}
+.radar {
+  position: relative;
+  width: min(65vw, 36dvh, 315px);
+  aspect-ratio: 1;
+  margin: 0 auto 4dvh;
+  border-radius: 50%;
+  background: radial-gradient(#0c462774, #001b0d44);
+  box-shadow: 0 0 75px #00ff6619;
+  animation: boot-in 0.45s 0.3s both;
+}
+.radar svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.sweep {
+  position: absolute;
+  inset: 3.7%;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 269deg,
+    #00ff7a21 310deg,
+    #00ff7a88 358deg,
+    #abffd6 360deg
+  );
+  animation: spin 2.4s 0.35s linear infinite;
+}
+.echo {
+  filter: drop-shadow(0 0 4px #48ff88);
+  animation: ping 2.4s linear infinite both;
+}
+.identity {
+  font:
+    700 clamp(24px, min(7.6vw, 5.5dvh), 42px)/1.2 "Space Grotesk Variable",
+    sans-serif;
+  letter-spacing: -0.04em;
+  color: #ecfff5;
+  animation: identify 0.67s 0.93s both;
+}
+.terminal,
+.meter {
+  width: min(100%, 340px);
+  margin: 2.5dvh auto 0;
+  text-align: left;
+  font-size: clamp(12px, 1.8dvh, 15px);
+}
+.terminal {
+  color: #a2cdb5;
+  height: 4.5em;
+}
+.terminal span,
+.meter output {
+  color: var(--signal);
+}
+.meter {
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.meter output {
+  float: right;
+}
+.track {
+  margin-top: 9px;
+  height: 5px;
+  background: #0b2b19;
+}
+.track div {
+  height: 100%;
+  background: var(--signal);
+  box-shadow: 0 0 12px #3fff88aa;
+}
+.boot [role="status"] {
+  height: 1.5em;
+  margin-top: 3dvh;
+  letter-spacing: 0.24em;
+  font-weight: bold;
+}
+.granted {
+  animation: access 0.68s both;
+  text-shadow: 0 0 14px #00ff88;
+}
+.skip {
+  position: absolute;
+  right: 4vw;
+  bottom: max(12px, 3dvh);
+  color: #92b7a4;
+  font-size: 13px;
+  padding: 10px;
+}
+.skip:hover,
+.skip:focus-visible {
+  color: var(--signal);
+}
+.skip:focus:not(:focus-visible) {
+  outline: none;
+}
+@keyframes boot-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dissolve {
+  to {
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ping {
+  0% {
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.08;
+  }
+}
+@keyframes float-up {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-85px);
+  }
+}
+@keyframes identify {
+  0% {
+    opacity: 0;
+  }
+  50%,
+  67% {
+    opacity: 0.8;
+    transform: translateX(2px);
+    text-shadow:
+      -4px 0 #1aff89,
+      3px 0 #00c9ff;
+  }
+  56%,
+  74% {
+    transform: translateX(-2px);
+    text-shadow: 3px 0 #00ff91;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes access {
+  0%,
+  50% {
+    opacity: 0.2;
+  }
+  30%,
+  100% {
+    opacity: 1;
+  }
+}
+@media (max-height: 540px) {
+  .radar {
+    width: 26dvh;
+  }
+  .terminal,
+  .meter,
+  .boot [role="status"] {
+    margin-top: 1dvh;
+  }
+  .skip {
+    bottom: 0;
+    right: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot,
+  .boot * {
+    animation: none !important;
+  }
+}
