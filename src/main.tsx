@@ -1,3 +1,4 @@
+import Skills from "./Skills";
 import World from "./World";
 import { Intro } from "./Intro";
 import { useCallback } from "react";
@@ -379,32 +380,7 @@ function App() {
           </div>
         </section>
         <Profile />
-        <section id="skills" className="wrap block">
-          <small>02 / Skills</small>
-          <div className="tags">
-            {[
-              "React",
-              "TypeScript",
-              "Three.js",
-              "JavaScript",
-              "HTML",
-              "CSS",
-              "Python",
-              "GitHub",
-              "IntelliJ",
-              "BlueJ",
-              "Microsoft Access",
-              "Excel",
-              "Project management",
-              "Teamwork",
-              "Leadership",
-              "Problem solving",
-              "Critical thinking",
-            ].map((s) => (
-              <span key={s}>{s}</span>
-            ))}
-          </div>
-        </section>
+        <Skills />
         <section id="projects" className="wrap block">
           <small>03 / Projects</small>
           <h2>

@@ -388,18 +388,6 @@ article small {
 #skills {
   padding: 48px 0;
 }
-.tags {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 20px;
-}
-.tags span {
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 7px 14px;
-  font-size: 14px;
-}
 .contact a {
   font-size: clamp(18px, 2vw, 27px);
 }
@@ -579,13 +567,6 @@ footer svg,
   height: 2px;
   background: var(--accent);
   box-shadow: 0 0 12px #50ffab77;
-}
-.tags span {
-  background: #0b2118;
-  color: #afffd5;
-  font:
-    14px/1.4 Consolas,
-    monospace;
 }
 .shot {
   border: 1px solid #5fffb062;
