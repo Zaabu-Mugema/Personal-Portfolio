@@ -1,0 +1,370 @@
+import { useState, useEffect, useRef } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  ArrowUp,
+  Pause,
+  Play,
+  Rotate3d,
+  Menu,
+  X,
+  Mail,
+  Copy,
+  Check,
+} from "lucide-react";
+import "@fontsource-variable/space-grotesk";
+import "./site.css";
+import portrait from "../owner.jpg";
+import sentinel from "../sentinel.png";
+import nasa from "../NasaPj.png";
+import bot from "../l'oreal.png";
+import water from "../charity water.png";
+import intel from "../intel.png";
+import routine from "../RTB.png";
+
+const github = "https://github.com/Zaabu-Mugema";
+const email = "zaabudarin@gmail.com";
+const demos = "https://zaabu-kyabayinze.github.io/";
+const projects = [
+  [
+    "Sentinel",
+    sentinel,
+    "React · FastAPI · PostgreSQL",
+    "Investigate Windows security alerts, group repeated failures and save case notes. The interactive replay uses sample data.",
+    "https://zaabu-mugema.github.io/AI-Powerred-SOC-dashboard/",
+  ],
+  [
+    "NASA Explorer",
+    nasa,
+    "JavaScript · NASA API",
+    "Pick a date range and explore NASA’s Astronomy Picture of the Day archive as a gallery.",
+    demos + "Nasa-Project/",
+  ],
+  [
+    "L’Oréal Chatbot",
+    bot,
+    "JavaScript · Web Speech API",
+    "Ask a beauty advisor about skincare and makeup by voice and get personalized recommendations.",
+    demos + "L-oreal-Chatbot/",
+  ],
+  [
+    "charity: water",
+    water,
+    "Web game · JavaScript",
+    "A browser game about access to clean water, built during the Global Career Accelerator program.",
+    demos + "Charity-Water-Game/",
+  ],
+  [
+    "Sustainable Intel",
+    intel,
+    "HTML · CSS",
+    "Explore the milestones in Intel’s sustainability efforts through a visual timeline.",
+    demos + "intel-project-2/",
+  ],
+  [
+    "L’Oréal Routine Builder",
+    routine,
+    "JavaScript · CSS",
+    "Choose a skin type and concerns to build a step-by-step routine from cleanser to moisturizer.",
+    demos + "09-prj-loreal-routine-builder/",
+  ],
+];
+function Studio() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [mode, setMode] = useState(0);
+  const [motion, setMotion] = useState(
+    !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [fallback, setFallback] = useState(false);
+  const next = () => setMode((m) => (m + 1) % 3);
+  useEffect(() => {
+    let dispose: (() => void) | undefined,
+      alive = true;
+    import("./computer")
+      .then(({ mount }) => {
+        if (alive) dispose = mount(ref.current!, next);
+      })
+      .catch(() => setFallback(true));
+    return () => {
+      alive = false;
+      dispose?.();
+    };
+  }, []);
+  return (
+    <div className="studio">
+      <div className="orbit" />
+      <div className="orbit second" />
+      {["a", "b", "c", "d"].map((c) => (
+        <i key={c} className={"spark " + c} />
+      ))}
+      {fallback ? (
+        <button
+          className="fallback"
+          onClick={next}
+          aria-label="Change computer face"
+        >
+          {["•‿•", "</>", "♥"][mode]}
+        </button>
+      ) : (
+        <canvas
+          tabIndex={0}
+          ref={ref}
+          role="button"
+          data-motion={motion}
+          data-mode={mode}
+          aria-label="3D computer. Arrow keys rotate, Enter changes the screen."
+        />
+      )}
+      <div className="tools">
+        {!fallback && (
+          <>
+            <Rotate3d size={17} /> Drag to rotate <span>·</span>
+          </>
+        )}
+        <button onClick={next}>Change screen</button>
+        {!fallback && (
+          <button
+            className="pause"
+            aria-label={motion ? "Pause animation" : "Play animation"}
+            onClick={() => setMotion(!motion)}
+          >
+            {motion ? <Pause size={14} /> : <Play size={14} />}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+function App() {
+  const [open, toggle] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [active, setActive] = useState("home");
+  useEffect(() => {
+    const track = () => {
+      const section = ["contact", "skills", "about", "projects"].find(
+        (id) =>
+          document.getElementById(id)!.getBoundingClientRect().top <
+          innerHeight * 0.48,
+      );
+      setActive(section || "home");
+    };
+    track();
+    window.addEventListener("scroll", track);
+    return () => window.removeEventListener("scroll", track);
+  }, []);
+  return (
+    <>
+      <header>
+        <div className="wrap bar">
+          <a href="#home" className="logo" onClick={() => toggle(false)}>
+            ZK<b>.</b>
+          </a>
+          <nav className={open ? "open" : ""}>
+            {["Home", "Projects", "About", "Skills"].map((item) => (
+              <a
+                key={item}
+                href={"#" + item.toLowerCase()}
+                aria-current={
+                  item.toLowerCase() === active ? "location" : undefined
+                }
+                onClick={() => toggle(false)}
+              >
+                {item}
+              </a>
+            ))}
+          </nav>
+          <a className="talk" href="#contact" onClick={() => toggle(false)}>
+            Let’s talk <ArrowUpRight size={17} />
+          </a>
+          <button
+            className="menu"
+            aria-label="Toggle navigation"
+            aria-expanded={open}
+            onClick={() => toggle(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+      </header>
+      <main>
+        <section id="home">
+          <div className="stars">
+            {Array.from({ length: 168 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  left: ((i * 79.73) % 100) + "%",
+                  top: ((i * i * 43.72) % 100) + "%",
+                  opacity: 0.15 + (i % 6) * 0.11,
+                }}
+              />
+            ))}
+          </div>
+          <div className="wrap hero">
+            <div className="intro">
+              <div className="eyebrow">
+                <span />
+                Hello, I’m
+              </div>
+              <h1>
+                Zaabu
+                <br />
+                <em>Kyabayinze</em>
+              </h1>
+              <h2>Software Developer</h2>
+              <p>
+                I’m a computer science student at Rowan University building
+                interactive web apps and cybersecurity tools.
+              </p>
+              <div className="actions">
+                <a className="primary" href="#projects">
+                  View projects <ArrowDown size={18} />
+                </a>
+                <a
+                  className="outline"
+                  href="https://drive.google.com/file/d/1q4SPJzX0WpTxWO1SlP4lkMTArIyJ71e2/view"
+                >
+                  View résumé <ArrowUpRight size={18} />
+                </a>
+              </div>
+            </div>
+            <Studio />
+            <div className="bottom">
+              <a href={github}>
+                GitHub <ArrowUpRight />
+              </a>
+              <a href="https://www.linkedin.com/in/zaabu-kyabayinze-397549354/">
+                LinkedIn <ArrowUpRight />
+              </a>
+              <a href={"mailto:" + email}>
+                Email <Mail />
+              </a>
+            </div>
+          </div>
+        </section>
+        <section id="projects" className="wrap block">
+          <small>01 / Projects</small>
+          <h2>
+            Selected work<b>.</b>
+          </h2>
+          <div className="grid">
+            {projects.map(([title, image, stack, description, url], i) => (
+              <article key={title}>
+                <a href={url}>
+                  <div className="shot">
+                    <img src={image} loading="lazy" alt="" />
+                  </div>
+                  <h3>
+                    {title} <ArrowUpRight />
+                  </h3>
+                </a>
+                <small>{stack}</small>
+                <p>{description}</p>
+                {i === 0 && (
+                  <a
+                    className="source"
+                    href={github + "/AI-Powerred-SOC-dashboard"}
+                  >
+                    View source <ArrowUpRight size={16} />
+                  </a>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="wrap block bio" id="about">
+          <img src={portrait} loading="lazy" alt="Zaabu Kyabayinze" />
+          <div>
+            <small>02 / About me</small>
+            <h2>
+              Hi, I’m Zaabu<b>.</b>
+            </h2>
+            <p>
+              I study computer science at Rowan University. I like building
+              interfaces that help people make sense of data, whether that means
+              browsing space photography or tracing a series of security alerts.
+            </p>
+            <p>
+              My current interests include software architecture, accessible
+              interfaces and the systems behind them.
+            </p>
+            <div id="skills">
+              <small>03 / Skills</small>
+              <div className="tags">
+                {[
+                  "React",
+                  "TypeScript",
+                  "Three.js",
+                  "JavaScript",
+                  "HTML",
+                  "CSS",
+                  "Python",
+                  "GitHub",
+                  "IntelliJ",
+                  "BlueJ",
+                  "Microsoft Access",
+                  "Excel",
+                  "Project management",
+                  "Teamwork",
+                  "Leadership",
+                  "Problem solving",
+                  "Critical thinking",
+                ].map((s) => (
+                  <span key={s}>{s}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className="wrap block contact" id="contact">
+          <div>
+            <small>04 / Contact</small>
+            <h2>
+              Let’s talk<b>.</b>
+            </h2>
+            <a href={"mailto:" + email}>{email}</a>{" "}
+            <button
+              aria-label="Copy email"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(email);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                } catch {
+                  location.href = "mailto:" + email;
+                }
+              }}
+            >
+              {copied ? <Check /> : <Copy />}
+            </button>
+          </div>
+          <form action={"https://formsubmit.co/" + email} method="post">
+            <label>
+              Name
+              <input required name="name" autoComplete="name" />
+            </label>
+            <label>
+              Email
+              <input required name="email" type="email" autoComplete="email" />
+            </label>
+            <label>
+              Message
+              <textarea required name="message" rows={4} />
+            </label>
+            <button className="primary">
+              Send message <ArrowUpRight size={18} />
+            </button>
+          </form>
+        </section>
+      </main>
+      <footer className="wrap">
+        © {new Date().getFullYear()} Zaabu Kyabayinze
+        <a href="#home">
+          Back to top <ArrowUp size={17} />
+        </a>
+      </footer>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

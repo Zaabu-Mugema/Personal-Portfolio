@@ -1,0 +1,245 @@
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+
+export function mount(canvas: HTMLCanvasElement, change: () => void) {
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true,
+  });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-3, 3, 3, -3, 0.1, 50);
+  camera.position.set(0, 0, 12);
+  const rig = new T.Group();
+  scene.add(rig, new T.HemisphereLight(0xfffaff, 0x7550c8, 1.65));
+  function light(
+    color: number,
+    intensity: number,
+    x: number,
+    y: number,
+    z: number,
+  ) {
+    const l = new T.DirectionalLight(color, intensity);
+    l.position.set(x, y, z);
+    scene.add(l);
+  }
+  light(0xffefe3, 2, -4, 6, 4);
+  light(0x8153ff, 3, 5, 2, -2);
+  light(0xbebaff, 2, -3, 1, -4);
+  const shell = 0xb1a1ee,
+    dark = 0x322552,
+    lightKey = 0xe2daff;
+  const materials = new Map<number, T.MeshStandardMaterial>();
+  function box(
+    w: number,
+    h: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    color: number,
+    r = 0.035,
+  ) {
+    if (!materials.has(color))
+      materials.set(
+        color,
+        new T.MeshStandardMaterial({ color, roughness: 0.42 }),
+      );
+    const m = new T.Mesh<T.BufferGeometry, T.Material>(
+      new RoundedBoxGeometry(w, h, d, 3, r),
+      materials.get(color),
+    );
+    m.position.set(x, y, z);
+    rig.add(m);
+    return m;
+  }
+  // CRT housing, inset bezel and disk drive
+  box(3.05, 2.97, 2.3, 0, 0.36, -0.44, shell, 0.22);
+  box(2.84, 0.33, 2.07, 0, -1.16, -0.48, 0x7965b3, 0.11);
+  box(2.7, 2.01, 0.18, 0, 0.61, 0.692, 0x76649e, 0.09);
+  box(2.55, 1.89, 0.2, 0, 0.61, 0.728, 0x241b42, 0.1);
+  box(1.14, 0.105, 0.08, 0.63, -0.72, 0.7, dark);
+  box(0.94, 0.046, 0.04, 0.63, -0.72, 0.746, 0x100e21);
+  box(0.21, 0.16, 0.065, -1.13, -0.72, 0.71, 0x554874);
+  box(0.114, 0.065, 0.068, -1.13, -0.72, 0.72, 0x47ffc5);
+  for (const side of [-1, 1])
+    for (let i = 0; i < 10; i++)
+      box(
+        0.035,
+        0.57,
+        0.054,
+        side * 1.52,
+        -0.55,
+        -1.22 + i * 0.133,
+        dark,
+        0.015,
+      );
+  for (let i = 0; i < 14; i++)
+    box(0.06, 0.025, 0.7, -0.91 + i * 0.14, 1.845, -0.76, 0x6b599e, 0.01);
+  // Floating keyboard and two-button mouse
+  box(2.85, 0.19, 1.05, -0.18, -1.48, 1.59, shell, 0.085);
+  box(2.67, 0.05, 0.91, -0.18, -1.38, 1.59, dark);
+  for (let row = 0; row < 4; row++)
+    for (let i = 0; i < 12; i++) {
+      if (row === 3 && i > 2 && i < 9) continue;
+      box(
+        0.192,
+        0.126,
+        0.184,
+        -1.39 + i * 0.22,
+        -1.314,
+        1.26 + row * 0.22,
+        (!row && !i) || (row === 2 && i === 11)
+          ? 0xff936a
+          : i === 0 || i === 11
+            ? 0x8c69dd
+            : lightKey,
+      );
+    }
+  box(1.288, 0.126, 0.184, -0.18, -1.314, 1.92, lightKey);
+  box(0.51, 0.27, 0.83, 1.74, -1.45, 1.42, shell, 0.134);
+  box(0.035, 0.028, 0.23, 1.74, -1.317, 1.22, dark);
+  const display = document.createElement("canvas");
+  display.width = 512;
+  display.height = 376;
+  const ctx = display.getContext("2d")!;
+  const texture = new T.CanvasTexture(display);
+  texture.colorSpace = T.SRGBColorSpace;
+  const screen = box(2.39, 1.74, 0.14, 0, 0.61, 0.818, 0x100e21, 0.07);
+  const glass = new T.MeshBasicMaterial({ map: texture });
+  screen.material = glass;
+  function draw(mode: number, blink: boolean) {
+    const gradient = ctx.createRadialGradient(256, 175, 10, 256, 175, 310);
+    gradient.addColorStop(0, "#252252");
+    gradient.addColorStop(1, "#08081c");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 512, 376);
+    ctx.fillStyle = ctx.shadowColor = mode === 2 ? "#ff99c9" : "#79ffdf";
+    ctx.shadowBlur = 17;
+    if (mode === 0) {
+      for (const x of [163, 321])
+        ctx.fillRect(x, blink ? 166 : 103, 28, blink ? 10 : 76);
+      for (let i = 0; i < 8; i++)
+        ctx.fillRect(
+          176 + 20 * i,
+          210 + [0, 1, 2, 2, 2, 2, 1, 0][i] * 17,
+          20,
+          19,
+        );
+    } else if (mode === 1) {
+      ctx.font = "bold 145px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("</>", 256, 232);
+    } else {
+      [
+        "01100110",
+        "11111111",
+        "11111111",
+        "01111110",
+        "00111100",
+        "00011000",
+      ].forEach((line, y) =>
+        [...line].forEach((bit, x) => {
+          if (+bit) ctx.fillRect(144 + x * 28, 104 + y * 28, 28, 28);
+        }),
+      );
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#09062642";
+    for (let y = 0; y < 376; y += 6) ctx.fillRect(0, y, 512, 2);
+    texture.needsUpdate = true;
+  }
+  let yaw = -0.53,
+    pitch = 0.29,
+    startX = 0,
+    startY = 0,
+    origin = 0,
+    vertical = 0,
+    drag = false;
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    startX = e.clientX;
+    startY = e.clientY;
+    origin = yaw;
+    vertical = pitch;
+    drag = true;
+  };
+  canvas.onpointermove = (e) => {
+    if (!drag) return;
+    yaw = origin + (e.clientX - startX) * 0.012;
+    pitch = T.MathUtils.clamp(
+      vertical + (e.clientY - startY) * 0.008,
+      -0.65,
+      0.9,
+    );
+  };
+  canvas.onpointerup = (e) => {
+    if (drag && Math.hypot(e.clientX - startX, e.clientY - startY) < 6)
+      change();
+    drag = false;
+  };
+  canvas.onpointercancel = () => (drag = false);
+  canvas.onkeydown = (e) => {
+    if (e.key.startsWith("Arrow")) e.preventDefault();
+    if (e.key === "ArrowLeft") yaw -= 0.22;
+    if (e.key === "ArrowRight") yaw += 0.22;
+    if (e.key === "ArrowUp") pitch = Math.min(0.9, pitch + 0.1);
+    if (e.key === "ArrowDown") pitch = Math.max(-0.65, pitch - 0.1);
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      change();
+    }
+  };
+  const resize = new ResizeObserver(() => {
+    const { clientWidth: w, clientHeight: h } = canvas;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.right = 2.88 * Math.max(1, w / h);
+    camera.left = -camera.right;
+    camera.top = 2.88 * Math.max(1, h / w);
+    camera.bottom = -camera.top;
+    camera.updateProjectionMatrix();
+  });
+  resize.observe(canvas);
+  let previous = "",
+    last = "",
+    frame = 0,
+    visible = true;
+  function render(t: number) {
+    if (!visible) return;
+    const animate = canvas.dataset.motion === "true",
+      mode = Number(canvas.dataset.mode);
+    const blink = animate && t % 4600 < 145;
+    if (last !== mode + ":" + blink) {
+      draw(mode, blink);
+      last = mode + ":" + blink;
+    }
+    rig.rotation.set(
+      pitch,
+      yaw + (animate && !drag ? 0.065 * Math.sin(t * 0.00068) : 0),
+      -0.065,
+    );
+    rig.position.set(0.1, animate ? 0.09 * Math.sin(t * 0.0014) : 0, 0);
+    const state = [mode, pitch, yaw, canvas.width, canvas.height].join(",");
+    if (animate || state !== previous) renderer.render(scene, camera);
+    previous = animate ? "" : state;
+    frame = requestAnimationFrame(render);
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    cancelAnimationFrame(frame);
+    if (visible) frame = requestAnimationFrame(render);
+  });
+  observer.observe(canvas);
+  return () => {
+    observer.disconnect();
+    resize.disconnect();
+    cancelAnimationFrame(frame);
+    rig.children.forEach((m) => (m as T.Mesh).geometry.dispose());
+    materials.forEach((m) => m.dispose());
+    glass.dispose();
+    texture.dispose();
+    renderer.dispose();
+  };
+}
