@@ -5,7 +5,7 @@
   align-items: center;
 }
 .skill-group + .skill-group {
-  margin-top: 24px;
+  margin-top: 18px;
 }
 .skill-group h3 {
   font:
@@ -24,7 +24,9 @@
 .skill-group button {
   font-size: clamp(13px, 1.03vw, 16px);
   border: 1px solid #234334;
-  padding: 7px 11px;
+  padding: 6px 9px;
+  max-width: 100%;
+  text-wrap: balance;
   border-radius: 5px;
   background: #07140f;
   color: #d1ebdd;
@@ -91,7 +93,7 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 12.6%;
+  width: max(36px, 10.8%);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 1px solid #53ffac75;
@@ -130,6 +132,9 @@
 }
 .sphere-caption span {
   width: 30ch;
+  min-height: 2.5em;
+  display: grid;
+  place-items: center;
   text-align: center;
 }
 .sphere-caption button {
@@ -159,5 +164,14 @@
   }
   .globe {
     width: min(100%, 470px);
+  }
+}
+
+@media (min-width: 761px) and (min-height: 540px) {
+  .skill-view {
+    position: sticky;
+    top: 100px;
+    align-self: start;
+    margin-block: auto;
   }
 }

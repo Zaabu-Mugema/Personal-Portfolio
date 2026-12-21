@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  SiFastapi,
+  SiLinux,
+  SiPostgresql,
   SiReact,
   SiTypescript,
   SiThreedotjs,
@@ -12,6 +15,11 @@ import {
 } from "react-icons/si";
 import { FaJava, FaFileExcel } from "react-icons/fa6";
 import {
+  ShieldCheck,
+  Siren,
+  Radar,
+  Logs,
+  Cpu,
   Database,
   Users,
   Compass,
@@ -25,13 +33,21 @@ import {
 import "./skills.css";
 
 const skills = [
-  ["React", SiReact],
+  ["Cybersecurity", ShieldCheck],
+  ["Incident Response", Siren],
+  ["Threat Detection", Radar],
+  ["Security Information and Event Management (SIEM)", Logs],
+  ["Artificial Intelligence (AI)", Cpu],
+  ["React.js", SiReact],
+  ["FastAPI", SiFastapi],
   ["TypeScript", SiTypescript],
   ["Three.js", SiThreedotjs],
   ["JavaScript", SiJavascript],
   ["HTML", SiHtml5],
   ["CSS", SiCss],
-  ["Python", SiPython],
+  ["Python (Programming Language)", SiPython],
+  ["Linux", SiLinux],
+  ["PostgreSQL", SiPostgresql],
   ["GitHub", SiGithub],
   ["IntelliJ", SiIntellijidea],
   ["BlueJ", FaJava],
@@ -44,12 +60,13 @@ const skills = [
   ["Critical thinking", BrainCircuit],
 ] as const;
 const groups = [
-  ["Languages & frameworks", 0, 7],
-  ["Tools & data", 7, 12],
-  ["Professional skills", 12, 17],
+  ["Security & AI", 0, 5],
+  ["Languages & frameworks", 5, 13],
+  ["Tools & data", 13, 20],
+  ["Professional skills", 20, 25],
 ] as const;
 const tau = 2 * Math.PI;
-// Spread the icons across the globe, mixing the three groups at each latitude.
+// Spread the icons across the globe, mixing the groups at each latitude.
 const points = skills.map((_, i) => {
   const j = (i * 7 + 8) % skills.length;
   return {
