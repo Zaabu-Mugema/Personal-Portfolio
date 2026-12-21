@@ -183,7 +183,7 @@ export default function World({ ready }: { ready: boolean }) {
         <a href="#terminal">
           <Terminal size={17} /> Terminal
         </a>
-        <a className="journey" href="#terminal">
+        <a className="journey" href="#roadmap">
           SCROLL TO BEGIN THE JOURNEY
           <ArrowDown size={17} />
         </a>

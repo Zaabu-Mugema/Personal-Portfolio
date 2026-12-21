@@ -1,3 +1,4 @@
+import Roadmap from "./Roadmap";
 import Skills from "./Skills";
 import World from "./World";
 import { Intro } from "./Intro";
@@ -92,7 +93,7 @@ function Studio() {
     setCommand("");
     cursor.current = -1;
     if (name) setHistory((prev) => [name, ...prev].slice(0, 20));
-    if (destinations.includes(name) || name === "home") {
+    if (destinations.includes(name) || name === "home" || name === "roadmap") {
       const section = document.getElementById(name)!;
       setMessage("");
       input.current?.blur();
@@ -106,7 +107,7 @@ function Studio() {
       setMessage("");
     } else if (name === "help" || !name) {
       setMessage(
-        "Choose a section below or type its name and press Enter. Also try home or clear.",
+        "Choose a section below or type its name and press Enter. Also try roadmap, home or clear.",
       );
     } else {
       setMessage("Unknown command. Type help for options.");
@@ -281,7 +282,13 @@ function App() {
   useEffect(() => {
     const track = () => {
       setScrolled(window.scrollY > 24);
-      const section = ["contact", "projects", "skills", "about"].find(
+      const section = [
+        "contact",
+        "projects",
+        "skills",
+        "about",
+        "roadmap",
+      ].find(
         (id) =>
           document.getElementById(id)!.getBoundingClientRect().top <
           innerHeight * 0.48,
@@ -301,7 +308,7 @@ function App() {
             ZK<b>.</b>
           </a>
           <nav className={open ? "open" : ""}>
-            {["Home", "About", "Skills", "Projects"].map((item) => (
+            {["Home", "Roadmap", "About", "Skills", "Projects"].map((item) => (
               <a
                 key={item}
                 href={"#" + item.toLowerCase()}
@@ -342,6 +349,7 @@ function App() {
             ))}
           </div>
           <World ready={!intro} />
+          <Roadmap />
           <div id="terminal" className="wrap hero">
             <div className="intro">
               <div className="eyebrow">Interactive terminal</div>
