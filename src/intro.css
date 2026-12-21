@@ -132,7 +132,7 @@ html:has(.boot[open]) {
 }
 .identity {
   font:
-    700 clamp(26px, min(8.5vw, 6dvh), 68px)/1.1 "Space Grotesk Variable",
+    700 clamp(22px, min(7.6vw, 6dvh), 68px)/1.1 "Space Grotesk Variable",
     sans-serif;
   letter-spacing: -0.045em;
   color: #edfffa;

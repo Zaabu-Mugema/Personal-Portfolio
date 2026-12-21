@@ -140,7 +140,7 @@ export function Intro({ done }: { done: () => void }) {
     >
       <Radar />
       <div className="console">
-        <div className="identity">Zaabu Kyabayinze</div>
+        <div className="identity">Zaabu's Portfolio Journey</div>
         <div className="terminal" aria-hidden="true">
           {messages.map((line, i) => {
             const count = Math.max(0, Math.floor((time - 1510 - i * 450) / 14));
