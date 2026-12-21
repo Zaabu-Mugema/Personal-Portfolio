@@ -2,12 +2,16 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 export function mount(canvas: HTMLCanvasElement, focusTerminal: () => void) {
-  const renderer = new T.WebGLRenderer({
-    canvas,
-    alpha: true,
-    antialias: true,
-  });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
+  const renderer = gl
+    ? new T.WebGLRenderer({
+        context: gl,
+        canvas,
+        alpha: true,
+        antialias: true,
+      })
+    : null;
+  renderer?.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-3, 3, 3, -3, 0.1, 50);
   camera.position.set(0, 0, 12);
@@ -55,6 +59,7 @@ export function mount(canvas: HTMLCanvasElement, focusTerminal: () => void) {
       materials.get(color),
     );
     m.position.set(x, y, z);
+    m.userData = { w, h, d, r, color };
     rig.add(m);
     return m;
   }
@@ -216,7 +221,11 @@ export function mount(canvas: HTMLCanvasElement, focusTerminal: () => void) {
   const resize = new ResizeObserver(() => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
+    if (renderer) renderer.setSize(w, h, false);
+    else {
+      canvas.width = w * Math.min(1.5, devicePixelRatio);
+      canvas.height = h * Math.min(1.5, devicePixelRatio);
+    }
     camera.right = 2.88 * Math.max(1, w / h);
     camera.left = -camera.right;
     camera.top = 2.88 * Math.max(1, h / w);
@@ -224,6 +233,8 @@ export function mount(canvas: HTMLCanvasElement, focusTerminal: () => void) {
     camera.updateProjectionMatrix();
   });
   resize.observe(canvas);
+  const software = renderer ? null : makePainter(canvas, rig, screen, display);
+  let painted = 0;
   let previous = "",
     last = "",
     frame = 0,
@@ -257,7 +268,13 @@ export function mount(canvas: HTMLCanvasElement, focusTerminal: () => void) {
     }
     rig.scale.setScalar(typing ? 1.24 : 1);
     const state = [key, pitch, yaw, canvas.width, canvas.height].join(",");
-    if (animate || state !== previous) renderer.render(scene, camera);
+    if (animate || state !== previous) {
+      if (renderer) renderer.render(scene, camera);
+      else if (!animate || t - painted > 32) {
+        software?.();
+        painted = t;
+      }
+    }
     previous = animate ? "" : state;
     frame = requestAnimationFrame(render);
   }
@@ -275,6 +292,114 @@ export function mount(canvas: HTMLCanvasElement, focusTerminal: () => void) {
     materials.forEach((m) => m.dispose());
     glass.dispose();
     texture.dispose();
-    renderer.dispose();
+    renderer?.dispose();
+  };
+}
+
+// Project the same rig onto a 2D canvas on devices without WebGL.
+// Every box has six local planes. Cull rear faces, then draw back to front.
+function makePainter(
+  canvas: HTMLCanvasElement,
+  rig: T.Group,
+  screen: T.Mesh,
+  display: HTMLCanvasElement,
+) {
+  const ctx = canvas.getContext("2d")!;
+  const axes = [
+    new T.Vector3(1, 0, 0),
+    new T.Vector3(0, 1, 0),
+    new T.Vector3(0, 0, 1),
+  ];
+  const faces = rig.children.flatMap((m) => {
+    const { w, h, d, r, color } = m.userData;
+    const sizes = [w, h, d];
+    // Sort attached details with their housing so the surface cannot hide them.
+    const { x, y, z } = m.position;
+    const anchor =
+      y < -1.3
+        ? new T.Vector3(x > 1.5 ? 1.74 : -0.18, -1.48, 1.59)
+        : new T.Vector3(0, 0.36, -0.44);
+    const offset = m.position.clone().sub(anchor);
+    if (y < -1.3) offset.set(0, offset.y, 0);
+    else if (Math.abs(x) > 1.5) offset.set(x, 0, 0);
+    else if (y > 1.8 || y < -1) offset.set(0, offset.y, 0);
+    else offset.set(0, 0, offset.z);
+    const layer = anchor.addScaledVector(offset, 0.4);
+    return [0, 1, 2].flatMap((axis) =>
+      [-1, 1].map((sign) => {
+        const normal = axes[axis].clone().multiplyScalar(sign);
+        const right = axes[axis === 0 ? 2 : 0]
+          .clone()
+          .multiplyScalar(axis === 0 ? -sign : sign);
+        const up = axes[axis === 1 ? 2 : 1]
+          .clone()
+          .multiplyScalar(axis === 1 ? -1 : 1);
+        const center = m.position
+          .clone()
+          .addScaledVector(normal, sizes[axis] / 2);
+        return {
+          layer,
+          normal,
+          center,
+          right,
+          up,
+          width: axis === 0 ? d : w,
+          height: axis === 1 ? d : h,
+          r,
+          color,
+          glass: m === screen && axis === 2 && sign === 1,
+        };
+      }),
+    );
+  });
+  return () => {
+    const k = (Math.min(canvas.width, canvas.height) * rig.scale.x) / 5.76;
+    const x = canvas.width / 2 + rig.position.x * k,
+      y = canvas.height / 2 - rig.position.y * k;
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const rotate = (p: T.Vector3) => p.clone().applyQuaternion(rig.quaternion);
+    const visible = faces
+      .flatMap((face) => {
+        const n = rotate(face.normal);
+        return n.z > 0.001
+          ? [{ face, n, c: rotate(face.center), depth: rotate(face.layer).z }]
+          : [];
+      })
+      .sort((a, b) => a.depth - b.depth || a.c.z - b.c.z);
+    for (const { face: f, n, c } of visible) {
+      const u = rotate(f.right),
+        v = rotate(f.up);
+      ctx.setTransform(
+        k * u.x,
+        -k * u.y,
+        -k * v.x,
+        k * v.y,
+        x + k * c.x,
+        y - k * c.y,
+      );
+      const w = f.width,
+        h = f.height;
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h / 2, w, h, Math.min(f.r * 0.6, w / 3, h / 3));
+      if (f.glass) {
+        ctx.save();
+        ctx.clip();
+        ctx.drawImage(display, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      } else {
+        const light =
+          0.6 + 0.95 * Math.max(0, n.y * 0.9 + n.z * 0.4 - n.x * 0.45);
+        const color = new T.Color(f.color).multiplyScalar(light);
+        color.g *= 1 + Math.max(0, n.x) * 1.4;
+        ctx.fillStyle = color.getStyle();
+        ctx.fill();
+        if (w > 0.3 && h > 0.18) {
+          ctx.lineWidth = 0.012;
+          ctx.strokeStyle = "#95ffce44";
+          ctx.stroke();
+        }
+      }
+    }
   };
 }

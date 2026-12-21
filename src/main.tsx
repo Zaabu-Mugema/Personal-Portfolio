@@ -1,3 +1,4 @@
+import World from "./World";
 import { Intro } from "./Intro";
 import { useCallback } from "react";
 import { useState, useEffect, useRef } from "react";
@@ -121,16 +122,29 @@ function Studio() {
   useEffect(() => {
     let dispose: (() => void) | undefined,
       alive = true;
-    import("./computer")
-      .then(({ mount }) => {
-        if (alive) dispose = mount(ref.current!, activate);
-      })
-      .catch(() => setFallback(true));
+    if (fallback) return;
+    const canvas = ref.current!;
+    const lost = () => setFallback(true);
+    canvas.addEventListener("webglcontextlost", lost);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      import("./computer")
+        .then(({ mount }) => {
+          if (alive) dispose = mount(canvas, activate);
+        })
+        .catch(() => {
+          if (alive) setFallback(true);
+        });
+    });
+    observer.observe(canvas);
     return () => {
       alive = false;
+      canvas.removeEventListener("webglcontextlost", lost);
+      observer.disconnect();
       dispose?.();
     };
-  }, [activate]);
+  }, [activate, fallback]);
   return (
     <div className="workstation">
       <div className="studio">
@@ -151,6 +165,7 @@ function Studio() {
           <canvas
             tabIndex={0}
             ref={ref}
+
             role="button"
             data-motion={motion}
             data-mode={mode}
@@ -258,11 +273,13 @@ function App() {
       !matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const finishIntro = useCallback(() => showIntro(false), []);
+  const [scrolled, setScrolled] = useState(false);
   const [open, toggle] = useState(false);
   const [copied, setCopied] = useState(false);
   const [active, setActive] = useState("home");
   useEffect(() => {
     const track = () => {
+      setScrolled(window.scrollY > 24);
       const section = ["contact", "projects", "skills", "about"].find(
         (id) =>
           document.getElementById(id)!.getBoundingClientRect().top <
@@ -277,7 +294,7 @@ function App() {
   return (
     <>
       {intro && <Intro done={finishIntro} />}
-      <header>
+      <header className={scrolled || open ? "glass" : ""}>
         <div className="wrap bar">
           <a href="#home" className="logo" onClick={() => toggle(false)}>
             ZK<b>.</b>
@@ -323,18 +340,17 @@ function App() {
               />
             ))}
           </div>
-          <div className="wrap hero">
+          <World ready={!intro} />
+          <div id="terminal" className="wrap hero">
             <div className="intro">
-              <div className="eyebrow">Hello, I’m</div>
-              <h1>
-                Zaabu
-                <br />
-                <em>Kyabayinze</em>
-              </h1>
-              <h2>Software Developer</h2>
+              <div className="eyebrow">Interactive terminal</div>
+              <h2>
+                Explore by command<b>.</b>
+              </h2>
               <p>
-                I’m a computer science student at Rowan University building
-                interactive web apps and cybersecurity tools.
+                Click the computer and type <strong>about</strong>,{" "}
+                <strong>skills</strong>, <strong>projects</strong> or{" "}
+                <strong>contact</strong>. Press Enter to jump to that section.
               </p>
               <div className="actions">
                 <a className="primary" href="#projects">
