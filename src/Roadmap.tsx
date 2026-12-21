@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, type MouseEvent } from "react";
 import { SiGithub } from "react-icons/si";
 import { Pause, Play } from "lucide-react";
 import "./roadmap.css";
@@ -268,15 +268,95 @@ const places = [
 ] as const;
 
 export default function Roadmap() {
+  const zooming = useRef(false);
+  async function visit(event: MouseEvent<HTMLAnchorElement>) {
+    // Keep browser shortcuts and reduced-motion navigation native.
+    if (
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const link = event.currentTarget;
+    const href = link.getAttribute("href")!;
+    const target = href.startsWith("#")
+      ? document.getElementById(href.slice(1))
+      : null;
+    const stage = link.parentElement!;
+    if (!stage.animate || (href.startsWith("#") && !target)) return;
+    event.preventDefault();
+    if (zooming.current) return;
+    zooming.current = true;
+
+    const rect = link.getBoundingClientRect();
+    const bounds = stage.getBoundingClientRect();
+    const x = rect.left + rect.width / 2,
+      y = rect.top + rect.height * 0.53;
+    const scale = Math.min(
+      5,
+      Math.max(2.5, (innerHeight * 0.75) / rect.height),
+    );
+    const dx = innerWidth / 2 - x,
+      dy = innerHeight / 2 - y;
+    const curtain = document.createElement("div");
+    curtain.className = "map-curtain";
+    curtain.setAttribute("aria-hidden", "true");
+    document.body.append(curtain);
+    stage.style.transformOrigin =
+      x - bounds.left + "px " + (y - bounds.top) + "px";
+    const zoom = stage.animate(
+      [
+        { transform: "translate(0,0) scale(1)" },
+        { transform: `translate(${dx}px,${dy}px) scale(${scale})` },
+      ],
+      { duration: 720, easing: "cubic-bezier(.42,0,.22,1)", fill: "forwards" },
+    );
+    const cover = curtain.animate([{ opacity: 0 }, { opacity: 1 }], {
+      delay: 430,
+      duration: 290,
+      fill: "both",
+    });
+    try {
+      await cover.finished;
+      if (!target) {
+        location.assign(href);
+        return;
+      }
+      history.pushState(null, "", href);
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+      zoom.cancel();
+      const reveal = curtain.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 390,
+        easing: "ease-out",
+        fill: "forwards",
+      });
+      await reveal.finished;
+    } finally {
+      zoom.cancel();
+      stage.style.transformOrigin = "";
+      curtain.remove();
+      zooming.current = false;
+    }
+  }
   const [mobile, setMobile] = useState(
-    () => matchMedia("(max-width: 660px)").matches,
+    () =>
+      matchMedia(
+        "(max-aspect-ratio: 4/5), (max-width:660px) and (orientation:portrait)",
+      ).matches,
   );
   const [active, setActive] = useState(-1);
   const [paused, pause] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   useEffect(() => {
-    const query = matchMedia("(max-width: 660px)");
+    const query = matchMedia(
+      "(max-aspect-ratio: 4/5), (max-width:660px) and (orientation:portrait)",
+    );
     const update = () => setMobile(query.matches);
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
@@ -329,8 +409,13 @@ export default function Roadmap() {
           {paused ? <Play size={16} /> : <Pause size={16} />}
         </button>
       </div>
-      <div className="map-stage" style={{ aspectRatio: W + "/" + H }}>
-        <svg className="paths" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <div className="map-stage">
+        <svg
+          className="paths"
+          preserveAspectRatio="none"
+          viewBox={`0 0 ${W} ${H}`}
+          aria-hidden="true"
+        >
           <defs>
             <linearGradient id="steel" x2="1" y2="1">
               <stop stopColor="#63817d" />
@@ -388,6 +473,7 @@ export default function Roadmap() {
             href={href}
             key={name}
             className="landmark"
+            onClick={visit}
             style={{ left: (x / W) * 100 + "%", top: (y / H) * 100 + "%" }}
             onMouseEnter={() => setActive(i)}
             onMouseLeave={() => setActive(-1)}

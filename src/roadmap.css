@@ -9,7 +9,11 @@
     #020707 90%
   );
   border-block: 1px solid var(--line);
-  padding: 35px 0 20px;
+  height: 100dvh;
+  scroll-margin-top: -88px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: clamp(96px, 12dvh, 135px) 0 12px;
 }
 .map-head {
   width: min(90%, 1320px);
@@ -36,10 +40,11 @@
   color: var(--accent);
 }
 .map-stage {
-  width: min(100%, 1440px, 142svh);
+  width: 100%;
+  height: 100%;
   position: relative;
-  margin: -36px auto 0;
-  container-type: inline-size;
+  margin: 0;
+  container-type: size;
 }
 .paths {
   position: absolute;
@@ -47,7 +52,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  mask-image: radial-gradient(ellipse 72% 70%, black 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 80%, black 62%, transparent);
 }
 .trace {
   stroke: #59eeb3;
@@ -79,7 +84,7 @@
 }
 .landmark {
   position: absolute;
-  width: 14.1667%;
+  width: min(15.5cqw, 26cqh);
   aspect-ratio: 170/176;
   transform: translate(-50%, -76.136%);
   display: block;
@@ -137,21 +142,62 @@
   color: var(--accent);
   box-shadow: 0 0 18px #51ffbf26;
 }
-@media (max-width: 980px) {
-  .map-stage {
-    margin-top: 0;
+.map-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: radial-gradient(ellipse at center, #072019, #020605 70%);
+  opacity: 0;
+}
+.map-head {
+  pointer-events: none;
+}
+.map-head button {
+  pointer-events: auto;
+}
+@media (min-aspect-ratio: 6/5) {
+  .roadmap {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .map-head {
+    position: absolute;
+    inset: clamp(96px, 12dvh, 135px) 0 auto;
   }
 }
-@media (max-width: 660px) {
-  .map-stage {
-    width: min(100%, 480px);
-    margin-top: 18px;
+@media (max-width: 760px) {
+  .roadmap {
+    padding-top: 80px;
   }
+}
+@media (max-aspect-ratio: 4/5), (max-width: 660px) and (orientation: portrait) {
   .landmark {
-    width: 32.6923%;
+    width: min(34cqw, 18cqh);
   }
   .landmark span {
     font-size: clamp(11px, 3.3cqw, 16px);
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .map-head {
+    top: 76px;
+  }
+  .map-head h2 {
+    font-size: 20px;
+  }
+  .map-head small {
+    display: none;
+  }
+  .map-head button {
+    width: 32px;
+    height: 32px;
+  }
+  .roadmap {
+    padding: 86px 0 16px;
+  }
+  .landmark span {
+    font-size: 10px;
+    padding: 1px 2px;
+    letter-spacing: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
