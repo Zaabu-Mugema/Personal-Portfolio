@@ -13,19 +13,12 @@ import {
   SiGithub,
   SiIntellijidea,
 } from "react-icons/si";
-import { FaJava, FaFileExcel } from "react-icons/fa6";
 import {
   ShieldCheck,
   Siren,
   Radar,
   Logs,
   Cpu,
-  Database,
-  Users,
-  Compass,
-  BrainCircuit,
-  Lightbulb,
-  ListChecks,
   Pause,
   Play,
   Rotate3d,
@@ -50,20 +43,11 @@ const skills = [
   ["PostgreSQL", SiPostgresql],
   ["GitHub", SiGithub],
   ["IntelliJ", SiIntellijidea],
-  ["BlueJ", FaJava],
-  ["Microsoft Access", Database],
-  ["Excel", FaFileExcel],
-  ["Project management", ListChecks],
-  ["Teamwork", Users],
-  ["Leadership", Compass],
-  ["Problem solving", Lightbulb],
-  ["Critical thinking", BrainCircuit],
 ] as const;
 const groups = [
   ["Security & AI", 0, 5],
   ["Languages & frameworks", 5, 13],
-  ["Tools & data", 13, 20],
-  ["Professional skills", 20, 25],
+  ["Tools & data", 13, skills.length],
 ] as const;
 const tau = 2 * Math.PI;
 // Spread the icons across the globe, mixing the groups at each latitude.
