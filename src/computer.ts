@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-export function mount(canvas: HTMLCanvasElement, change: () => void) {
+export function mount(canvas: HTMLCanvasElement, focusTerminal: () => void) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
@@ -134,11 +134,21 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
           19,
         );
     } else if (mode === 1) {
-      ctx.font = "bold 40px monospace";
+      ctx.shadowBlur = 9;
       ctx.textAlign = "left";
-      ctx.fillText("> zk@portfolio", 54, 109);
-      ctx.fillText("> access granted", 54, 195);
-      ctx.fillText(blink ? ">" : "> _", 54, 278);
+      ctx.font = "bold 44px monospace";
+      ctx.fillText(canvas.dataset.reply || "zk@portfolio", 38, 90, 440);
+      ctx.fillStyle = "#b2e6ca";
+      ctx.font = "35px monospace";
+      ctx.fillText(
+        canvas.dataset.typing === "true" ? "Enter to run" : "Click to type",
+        38,
+        177,
+      );
+      ctx.fillStyle = "#63ffab";
+      ctx.font = "bold 51px monospace";
+      const typed = canvas.dataset.command ?? "";
+      ctx.fillText("> " + typed.slice(-11) + (blink ? "" : "_"), 38, 282, 443);
     } else if (mode === 2) {
       ctx.font = "bold 145px monospace";
       ctx.textAlign = "center";
@@ -188,7 +198,7 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
   };
   canvas.onpointerup = (e) => {
     if (drag && Math.hypot(e.clientX - startX, e.clientY - startY) < 6)
-      change();
+      focusTerminal();
     drag = false;
   };
   canvas.onpointercancel = () => (drag = false);
@@ -200,7 +210,7 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
     if (e.key === "ArrowDown") pitch = Math.max(-0.65, pitch - 0.1);
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      change();
+      focusTerminal();
     }
   };
   const resize = new ResizeObserver(() => {
@@ -223,9 +233,17 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
     const animate = canvas.dataset.motion === "true",
       mode = Number(canvas.dataset.mode);
     const blink = animate && t % 4600 < 145;
-    if (last !== mode + ":" + blink) {
+    const typing = canvas.dataset.typing === "true";
+    const key = JSON.stringify([
+      mode,
+      blink,
+      typing,
+      canvas.dataset.command,
+      canvas.dataset.reply,
+    ]);
+    if (last !== key) {
       draw(mode, blink);
-      last = mode + ":" + blink;
+      last = key;
     }
     rig.rotation.set(
       pitch,
@@ -233,7 +251,12 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
       -0.065,
     );
     rig.position.set(0.1, animate ? 0.09 * Math.sin(t * 0.0014) : 0, 0);
-    const state = [mode, pitch, yaw, canvas.width, canvas.height].join(",");
+    if (typing) {
+      rig.rotation.set(0.09, -0.09, 0);
+      rig.position.set(0, -0.1, 0);
+    }
+    rig.scale.setScalar(typing ? 1.24 : 1);
+    const state = [key, pitch, yaw, canvas.width, canvas.height].join(",");
     if (animate || state !== previous) renderer.render(scene, camera);
     previous = animate ? "" : state;
     frame = requestAnimationFrame(render);

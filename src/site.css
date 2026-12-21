@@ -608,3 +608,97 @@ input:focus,
 textarea:focus {
   border-color: var(--accent);
 }
+.workstation {
+  min-width: 0;
+}
+.workstation .studio {
+  width: min(108%, 64svh);
+  margin: 0 auto;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-left: 0;
+}
+.prompt {
+  width: min(100%, 410px);
+  margin: 12px auto 0;
+  font:
+    14px/1.45 Consolas,
+    monospace;
+  color: var(--accent);
+}
+.command-line,
+#commands {
+  display: flex;
+  align-items: center;
+}
+.command-line {
+  border: 1px solid #50ffab69;
+  border-radius: 6px;
+  padding: 0 12px;
+  gap: 9px;
+  background: #010906;
+  box-shadow: 0 5px 24px #0005;
+}
+.command-line:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 15px #50ffab26;
+}
+.command-line input {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  padding: 12px 0;
+  background: none;
+  font:
+    16px Consolas,
+    monospace;
+  outline: none;
+  caret-color: var(--accent);
+}
+.command-line input::placeholder {
+  color: #9fbcad;
+  font-size: 14px;
+}
+.command-line button {
+  white-space: nowrap;
+  padding: 12px 0;
+}
+#commands {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#commands button {
+  padding: 9px 3px;
+  font-size: 13px;
+}
+.prompt button:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.prompt [role="status"] {
+  color: #daffe9;
+}
+section[tabindex="-1"]:focus,
+#skills:focus {
+  outline: none;
+}
+@media (max-width: 760px) {
+  .workstation {
+    width: 100%;
+    margin: 14px 0;
+  }
+  .workstation .studio {
+    width: min(100%, 470px);
+    margin: 0 auto;
+    left: auto;
+    transform: none;
+  }
+  .prompt {
+    margin-top: 22px;
+  }
+}
+@media (max-width: 360px) {
+  #commands button {
+    font-size: 12px;
+  }
+}

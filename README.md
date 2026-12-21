@@ -15,7 +15,7 @@ Run `npm run build` to check types and create a static site in `dist/`. Run `npm
 
 ## Explore the scene
 
-Drag horizontally or vertically to turn the computer. Focus it and use the arrow keys for keyboard control. Click, tap or press Enter to cycle between the pixel smile, code and heart. The pause control stops the idle motion. The initial setting follows the browser’s reduced motion preference.
+Drag horizontally or vertically to turn the computer. Focus it and use the arrow keys for keyboard control. Click, tap or press Enter on the computer to focus its terminal. Type about, skills, projects, contact or home and press Enter to navigate. The buttons beneath the prompt also work on touchscreens. Use help for guidance, clear to dismiss feedback, and Up or Down to recall recent commands. Commands are handled locally and only predefined actions are available. Change screen cycles through terminal, code, heart and smile displays. The pause control stops the idle motion. The initial setting follows the browser’s reduced motion preference.
 
 ## Implementation
 

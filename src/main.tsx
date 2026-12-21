@@ -72,9 +72,47 @@ const projects = [
     demos + "09-prj-loreal-routine-builder/",
   ],
 ];
+const destinations = ["about", "skills", "projects", "contact"];
 function Studio() {
+  const input = useRef<HTMLInputElement>(null);
+  const [command, setCommand] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [message, setMessage] = useState("");
+  const [history, setHistory] = useState<string[]>([]);
+  const cursor = useRef(-1);
+  const activate = useCallback(() => {
+    setMode(1);
+    input.current?.focus();
+  }, []);
+  function run(raw: string) {
+    const name = raw.trim().toLowerCase();
+    setMode(1);
+    setCommand("");
+    cursor.current = -1;
+    if (name) setHistory((prev) => [name, ...prev].slice(0, 20));
+    if (destinations.includes(name) || name === "home") {
+      const section = document.getElementById(name)!;
+      setMessage("");
+      input.current?.blur();
+      section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+      if (location.hash !== "#" + name) location.hash = name;
+      else section.scrollIntoView();
+      return;
+    }
+    if (name === "clear") {
+      setMessage("");
+    } else if (name === "help" || !name) {
+      setMessage(
+        "Choose a section below or type its name and press Enter. Also try home or clear.",
+      );
+    } else {
+      setMessage("Unknown command. Type help for options.");
+    }
+    input.current?.focus();
+  }
   const ref = useRef<HTMLCanvasElement>(null);
-  const [mode, setMode] = useState(0);
+  const [mode, setMode] = useState(1);
   const [motion, setMotion] = useState(
     !matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -85,56 +123,131 @@ function Studio() {
       alive = true;
     import("./computer")
       .then(({ mount }) => {
-        if (alive) dispose = mount(ref.current!, next);
+        if (alive) dispose = mount(ref.current!, activate);
       })
       .catch(() => setFallback(true));
     return () => {
       alive = false;
       dispose?.();
     };
-  }, []);
+  }, [activate]);
   return (
-    <div className="studio">
-      <div className="target" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
-      {fallback ? (
-        <button
-          className="fallback"
-          onClick={next}
-          aria-label="Change computer face"
-        >
-          {["•‿•", ">_", "</>", "♥"][mode]}
-        </button>
-      ) : (
-        <canvas
-          tabIndex={0}
-          ref={ref}
-          role="button"
-          data-motion={motion}
-          data-mode={mode}
-          aria-label="3D computer. Arrow keys rotate, Enter changes the screen."
-        />
-      )}
-      <div className="tools">
-        {!fallback && (
-          <>
-            <Rotate3d size={17} /> Drag to rotate <span>·</span>
-          </>
-        )}
-        <button onClick={next}>Change screen</button>
-        {!fallback && (
+    <div className="workstation">
+      <div className="studio">
+        <div className="target" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+        {fallback ? (
           <button
-            className="pause"
-            aria-label={motion ? "Pause animation" : "Play animation"}
-            onClick={() => setMotion(!motion)}
+            className="fallback"
+            onClick={activate}
+            aria-label="Focus terminal"
           >
-            {motion ? <Pause size={14} /> : <Play size={14} />}
+            {["•‿•", ">_", "</>", "♥"][mode]}
           </button>
+        ) : (
+          <canvas
+            tabIndex={0}
+            ref={ref}
+            role="button"
+            data-motion={motion}
+            data-mode={mode}
+            data-typing={focused}
+            data-command={command}
+            data-reply={
+              message.startsWith("Unknown")
+                ? "Unknown command"
+                : message
+                  ? "Choose a section"
+                  : "zk@portfolio"
+            }
+            aria-label="3D computer. Arrow keys rotate, Enter focuses the portfolio terminal."
+          />
         )}
+        <div className="tools">
+          {!fallback && (
+            <>
+              <Rotate3d size={17} /> Drag to rotate <span>·</span>
+            </>
+          )}
+          <button onClick={next}>Change screen</button>
+          {!fallback && (
+            <button
+              className="pause"
+              aria-label={motion ? "Pause animation" : "Play animation"}
+              onClick={() => setMotion(!motion)}
+            >
+              {motion ? <Pause size={14} /> : <Play size={14} />}
+            </button>
+          )}
+        </div>
       </div>
+      <form
+        className="prompt"
+        aria-label="Portfolio terminal"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(command);
+        }}
+      >
+        <div className="command-line">
+          <span aria-hidden="true">&gt;_</span>
+          <input
+            ref={input}
+            aria-label="Portfolio command"
+            aria-describedby="commands"
+            placeholder="Type a command…"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="go"
+            maxLength={32}
+            value={command}
+            onFocus={() => {
+              setMode(1);
+              setFocused(true);
+            }}
+            onBlur={() => setFocused(false)}
+            onChange={(e) => {
+              setCommand(e.target.value);
+              setMessage("");
+              cursor.current = -1;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setCommand("");
+                setMessage("");
+                e.currentTarget.blur();
+              }
+              if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                e.preventDefault();
+                cursor.current = Math.max(
+                  -1,
+                  Math.min(
+                    history.length - 1,
+                    cursor.current + (e.key === "ArrowUp" ? 1 : -1),
+                  ),
+                );
+                setCommand(history[cursor.current] ?? "");
+                setMessage("");
+              }
+            }}
+          />
+          <button type="submit" aria-label="Run command">
+            Enter ↵
+          </button>
+        </div>
+        <div id="commands">
+          {destinations.map((name) => (
+            <button type="button" key={name} onClick={() => run(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <div role="status">{message}</div>
+      </form>
     </div>
   );
 }
