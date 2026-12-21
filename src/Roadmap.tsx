@@ -302,9 +302,13 @@ async function visit(event: MouseEvent<HTMLAnchorElement>) {
   const link = event.currentTarget,
     href = link.getAttribute("href")!;
   const reverse = href === "#roadmap";
+  const source =
+    link.dataset.from === "contact" && location.hash === "#terminal"
+      ? "terminal"
+      : link.dataset.from;
   const landmark = reverse
     ? document.querySelector<HTMLAnchorElement>(
-        `#roadmap .landmark[href="#${link.dataset.from}"]`,
+        `#roadmap .landmark[href="#${source}"]`,
       )
     : link;
   const target = href.startsWith("#")

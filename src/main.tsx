@@ -6,7 +6,6 @@ import { useCallback } from "react";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ArrowDown,
   ArrowUpRight,
   ArrowUp,
   Pause,
@@ -14,7 +13,6 @@ import {
   Rotate3d,
   Menu,
   X,
-  Mail,
   Copy,
   Check,
 } from "lucide-react";
@@ -94,6 +92,14 @@ function Studio() {
     cursor.current = -1;
     if (name) setHistory((prev) => [name, ...prev].slice(0, 20));
     if (destinations.includes(name) || name === "home" || name === "roadmap") {
+      if (name === "contact") {
+        const field = document.querySelector<HTMLInputElement>(
+          "#contact input[name=name]",
+        );
+        field?.focus({ preventScroll: true });
+        field?.scrollIntoView({ block: "center" });
+        return;
+      }
       const section = document.getElementById(name)!;
       if (name === "about") restartPortraitScan();
       setMessage("");
@@ -354,43 +360,6 @@ function App() {
           </div>
           <World ready={!intro} />
           <Roadmap />
-          <div id="terminal" className="wrap hero">
-            <div className="intro">
-              <BackToRoadmap from="terminal" />
-              <div className="eyebrow">Interactive terminal</div>
-              <h2>
-                Explore by command<b>.</b>
-              </h2>
-              <p>
-                Click the computer and type <strong>about</strong>,{" "}
-                <strong>skills</strong>, <strong>projects</strong> or{" "}
-                <strong>contact</strong>. Press Enter to jump to that section.
-              </p>
-              <div className="actions">
-                <a className="primary" href="#projects">
-                  View projects <ArrowDown size={18} />
-                </a>
-                <a
-                  className="outline"
-                  href="https://drive.google.com/file/d/1q4SPJzX0WpTxWO1SlP4lkMTArIyJ71e2/view"
-                >
-                  View résumé <ArrowUpRight size={18} />
-                </a>
-              </div>
-            </div>
-            <Studio />
-            <div className="bottom">
-              <a href={github}>
-                GitHub <ArrowUpRight />
-              </a>
-              <a href="https://www.linkedin.com/in/zaabu-kyabayinze-397549354/">
-                LinkedIn <ArrowUpRight />
-              </a>
-              <a href={"mailto:" + email}>
-                Email <Mail />
-              </a>
-            </div>
-          </div>
         </section>
         <Profile />
         <Skills />
@@ -428,47 +397,68 @@ function App() {
           </div>
         </section>
         <section className="wrap block contact" id="contact">
-          <div>
-            <div className="section-nav">
-              <small>04 / Contact</small>
-              <BackToRoadmap from="contact" />
-            </div>
-            <h2>
-              Let’s talk<b>.</b>
-            </h2>
-            <a href={"mailto:" + email}>{email}</a>{" "}
-            <button
-              aria-label="Copy email"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(email);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 2000);
-                } catch {
-                  location.href = "mailto:" + email;
-                }
-              }}
-            >
-              {copied ? <Check /> : <Copy />}
-            </button>
+          <div className="section-nav">
+            <small>04 / Contact</small>
+            <BackToRoadmap from="contact" />
           </div>
-          <form action={"https://formsubmit.co/" + email} method="post">
-            <label>
-              Name
-              <input required name="name" autoComplete="name" />
-            </label>
-            <label>
-              Email
-              <input required name="email" type="email" autoComplete="email" />
-            </label>
-            <label>
-              Message
-              <textarea required name="message" rows={4} />
-            </label>
-            <button className="primary">
-              Send message <ArrowUpRight size={18} />
-            </button>
-          </form>
+          <div className="contact-details">
+            <h2>
+              Let&rsquo;s talk<b>.</b>
+            </h2>
+            <div className="contact-email">
+              <a href={"mailto:" + email}>{email}</a>
+              <button
+                aria-label="Copy email"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(email);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                  } catch {
+                    location.href = "mailto:" + email;
+                  }
+                }}
+              >
+                {copied ? <Check /> : <Copy />}
+              </button>
+            </div>
+            <form action={"https://formsubmit.co/" + email} method="post">
+              <label>
+                Name
+                <input required name="name" autoComplete="name" />
+              </label>
+              <label>
+                Email
+                <input
+                  required
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                />
+              </label>
+              <label>
+                Message
+                <textarea required name="message" rows={4} />
+              </label>
+              <button className="primary">
+                Send message <ArrowUpRight size={18} />
+              </button>
+            </form>
+          </div>
+          <div id="terminal" className="contact-terminal">
+            <Studio />
+            <div className="bottom">
+              <a href={github}>
+                GitHub <ArrowUpRight />
+              </a>
+              <a href="https://www.linkedin.com/in/zaabu-kyabayinze-397549354/">
+                LinkedIn <ArrowUpRight />
+              </a>
+              <a href="https://drive.google.com/file/d/1q4SPJzX0WpTxWO1SlP4lkMTArIyJ71e2/view">
+                Résumé <ArrowUpRight />
+              </a>
+            </div>
+          </div>
         </section>
       </main>
       <footer className="wrap">

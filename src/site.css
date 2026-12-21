@@ -136,23 +136,7 @@ nav [aria-current]:after {
   width: 1px;
   height: 1px;
 }
-.hero {
-  position: relative;
-  min-height: max(620px, 85svh);
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: 53% 47%;
-  align-items: center;
-  padding: 40px 0 90px;
-}
-.intro {
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
-}
-.intro a {
-  pointer-events: auto;
-}
+
 .eyebrow,
 small,
 .tools {
@@ -185,13 +169,7 @@ h1 {
 em {
   font-style: normal;
 }
-.intro h2 {
-  font-size: clamp(34px, 4.6vw, 72px);
-  font-weight: 650;
-  line-height: 1.04;
-  margin: 22px 0;
-  letter-spacing: -0.04em;
-}
+
 p {
   color: #acc2b8;
   line-height: 1.68;
@@ -200,9 +178,7 @@ p {
     sans-serif;
   margin-top: 14px;
 }
-.intro p {
-  max-width: min(450px, 90%);
-}
+
 .actions {
   margin-top: 32px;
   gap: 15px;
@@ -222,9 +198,6 @@ p {
   border-color: var(--accent);
 }
 .bottom {
-  position: absolute;
-  left: 0;
-  bottom: 40px;
   gap: 26px;
   font-size: 14px;
   color: #b6cec1;
@@ -388,10 +361,10 @@ article small {
 #skills {
   padding: 48px 0;
 }
-.contact a {
+.contact-email a {
   font-size: clamp(18px, 2vw, 27px);
 }
-.contact button {
+.contact-email button {
   vertical-align: middle;
   margin-left: 9px;
 }
@@ -452,21 +425,12 @@ footer {
     justify-content: center;
     padding: 25px 0;
   }
-  .hero {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    padding: 60px 0 40px;
-    min-height: auto;
-  }
+
   h1 {
     font-size: min(16.7vw, 96px);
     margin: 16px 0 20px;
   }
-  .intro p {
-    font-size: 16px;
-    max-width: 470px;
-  }
+
   .actions {
     gap: 10px;
     margin-top: 24px;
@@ -548,7 +512,7 @@ article h3 svg,
 .source,
 .tools svg,
 footer svg,
-.contact button:not(.primary) {
+.contact-email button {
   color: var(--accent);
 }
 .primary:hover,
@@ -592,7 +556,7 @@ textarea:focus {
   min-width: 0;
 }
 .workstation .studio {
-  width: min(108%, 64svh);
+  width: min(100%, 51svh, 470px);
   margin: 0 auto;
   left: 50%;
   transform: translateX(-50%);
@@ -680,5 +644,132 @@ section[tabindex="-1"]:focus,
 @media (max-width: 360px) {
   #commands button {
     font-size: 12px;
+  }
+}
+.contact {
+  padding-block: clamp(22px, 4vh, 58px);
+  align-items: center;
+  row-gap: 12px;
+  column-gap: 6%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.contact .section-nav {
+  grid-column: 1/-1;
+}
+.contact h2 {
+  margin: 0 0 4px;
+  font-size: clamp(40px, 5vw, 68px);
+}
+.contact-email {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.contact-details form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.contact-details label {
+  min-width: 0;
+  font-size: 15px;
+}
+.contact-details label:last-of-type {
+  grid-column: 1/-1;
+}
+.contact-details input,
+.contact-details textarea {
+  margin-bottom: 0;
+  display: block;
+  font-size: 16px;
+}
+.contact-details .primary {
+  grid-column: 1/-1;
+  justify-self: start;
+}
+.contact-terminal {
+  min-width: 0;
+  position: relative;
+  scroll-margin-top: 74px;
+}
+.contact-terminal:focus {
+  outline: none;
+}
+.contact-terminal .bottom {
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 28px);
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+}
+.contact-terminal .bottom a {
+  gap: 4px;
+}
+@media (max-width: 760px) {
+  .contact {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .contact-terminal {
+    scroll-margin-top: 0;
+  }
+  .contact-terminal .studio {
+    width: min(100%, 370px);
+  }
+  .contact-details .primary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (max-width: 350px) {
+  .contact-details form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .contact {
+    padding-block: 16px;
+    gap: 12px;
+  }
+  .contact h2 {
+    font-size: 34px;
+  }
+  .contact-email {
+    margin-bottom: 10px;
+  }
+  .contact-details form {
+    gap: 9px;
+  }
+  .contact-details input,
+  .contact-details textarea {
+    padding: 8px;
+    margin-top: 4px;
+  }
+  .contact-details textarea {
+    height: 68px;
+  }
+  .contact-details .primary {
+    padding-block: 10px;
+  }
+  .contact-terminal .workstation {
+    margin: 0;
+  }
+  .contact-terminal .studio {
+    width: 100%;
+    height: clamp(200px, 28svh, 295px);
+    margin: 0 auto 28px;
+    aspect-ratio: auto;
+  }
+  .contact-terminal .target {
+    width: clamp(155px, 22svh, 235px);
+  }
+  .contact-terminal .tools {
+    bottom: -22px;
+  }
+  .contact-terminal .prompt {
+    margin-top: 0;
+  }
+  .contact-terminal .bottom {
+    margin-top: 3px;
   }
 }
