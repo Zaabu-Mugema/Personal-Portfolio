@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/space-grotesk";
 import "./site.css";
-import Profile from "./Profile";
+import Profile, { restartPortraitScan } from "./Profile";
 import sentinel from "../sentinel.png";
 import nasa from "../NasaPj.png";
 import bot from "../l'oreal.png";
@@ -95,6 +95,7 @@ function Studio() {
     if (name) setHistory((prev) => [name, ...prev].slice(0, 20));
     if (destinations.includes(name) || name === "home" || name === "roadmap") {
       const section = document.getElementById(name)!;
+      if (name === "about") restartPortraitScan();
       setMessage("");
       input.current?.blur();
       section.tabIndex = -1;
@@ -315,7 +316,10 @@ function App() {
                 aria-current={
                   item.toLowerCase() === active ? "location" : undefined
                 }
-                onClick={() => toggle(false)}
+                onClick={() => {
+                  toggle(false);
+                  if (item === "About") restartPortraitScan();
+                }}
               >
                 {item}
               </a>

@@ -4,6 +4,14 @@ import { ArrowDownRight, Fingerprint, Shield, ScanFace } from "lucide-react";
 import portrait from "../owner.jpg";
 import "./profile.css";
 
+export function restartPortraitScan() {
+  // A second visit while the portrait is still visible has no intersection change.
+  const beam = document.querySelector("#about .scan-beam");
+  for (const animation of beam?.getAnimations() ?? []) {
+    animation.currentTime = 0;
+  }
+}
+
 export default function Profile() {
   const profile = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -16,6 +24,10 @@ export default function Profile() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          if (entry.target.classList.contains("badge")) {
+            entry.target.classList.toggle("revealed", entry.isIntersecting);
+            continue;
+          }
           if (!entry.isIntersecting) continue;
           entry.target.classList.add("revealed");
           observer.unobserve(entry.target);

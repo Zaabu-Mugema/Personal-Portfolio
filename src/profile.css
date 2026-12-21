@@ -198,6 +198,10 @@
   .profile.armed .revealed .scan-beam {
     animation: sweep-id 2.2s linear forwards;
   }
+  /* Hold the scan at the top until the roadmap fade has cleared. */
+  body:has(> .map-curtain) .profile.armed .revealed .scan-beam {
+    animation-play-state: paused;
+  }
   .profile.armed .profile-info [data-reveal]:not(.revealed):not(:focus) {
     opacity: 0;
     transform: translateY(16px);
