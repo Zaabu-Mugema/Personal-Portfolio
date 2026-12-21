@@ -1,3 +1,4 @@
+import { BackToRoadmap } from "./Roadmap";
 import { useLayoutEffect, useRef } from "react";
 import { ArrowDownRight, Fingerprint, Shield, ScanFace } from "lucide-react";
 import portrait from "../owner.jpg";
@@ -37,6 +38,7 @@ export default function Profile() {
     >
       <div className="profile-heading">
         <small>01 / About me</small>
+        <BackToRoadmap from="about" />
         <span>
           <Shield size={15} /> Cybersecurity profile
         </span>

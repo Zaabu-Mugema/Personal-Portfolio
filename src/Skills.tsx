@@ -1,3 +1,4 @@
+import { BackToRoadmap } from "./Roadmap";
 import { useEffect, useRef, useState } from "react";
 import {
   SiFastapi,
@@ -190,7 +191,10 @@ export default function Skills() {
       aria-labelledby="skills-heading"
     >
       <div className="skill-index">
-        <small>02 / Skills</small>
+        <div className="section-nav">
+          <small>02 / Skills</small>
+          <BackToRoadmap from="skills" />
+        </div>
         <h2 id="skills-heading">
           My toolkit<b>.</b>
         </h2>

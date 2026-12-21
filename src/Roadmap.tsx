@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, type MouseEvent } from "react";
+import { useState, useEffect, type MouseEvent } from "react";
 import { SiGithub } from "react-icons/si";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, Map as MapIcon } from "lucide-react";
 import "./roadmap.css";
 
 const mint = "#6cffc6";
@@ -267,82 +267,102 @@ const places = [
   ["GitHub", "https://github.com/Zaabu-Mugema", 930, 524],
 ] as const;
 
-export default function Roadmap() {
-  const zooming = useRef(false);
-  async function visit(event: MouseEvent<HTMLAnchorElement>) {
-    // Keep browser shortcuts and reduced-motion navigation native.
-    if (
-      event.button !== 0 ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.altKey ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const link = event.currentTarget;
-    const href = link.getAttribute("href")!;
-    const target = href.startsWith("#")
-      ? document.getElementById(href.slice(1))
-      : null;
-    const stage = link.parentElement!;
-    if (!stage.animate || (href.startsWith("#") && !target)) return;
-    event.preventDefault();
-    if (zooming.current) return;
-    zooming.current = true;
+function animateMap(link: HTMLAnchorElement, reverse: boolean) {
+  const stage = link.parentElement!;
+  const rect = link.getBoundingClientRect(),
+    bounds = stage.getBoundingClientRect();
+  const x = rect.left + rect.width / 2,
+    y = rect.top + rect.height * 0.53;
+  const scale = Math.min(5, Math.max(2.5, (innerHeight * 0.75) / rect.height));
+  const origin = x - bounds.left + "px " + (y - bounds.top) + "px";
+  const frames = [
+    { transformOrigin: origin, transform: "translate(0,0) scale(1)" },
+    {
+      transformOrigin: origin,
+      transform: `translate(${innerWidth / 2 - x}px,${innerHeight / 2 - y}px) scale(${scale})`,
+    },
+  ];
+  return stage.animate(reverse ? frames.reverse() : frames, {
+    duration: reverse ? 850 : 720,
+    easing: reverse ? "cubic-bezier(.2,.55,.2,1)" : "cubic-bezier(.42,0,.22,1)",
+    fill: "both",
+  });
+}
 
-    const rect = link.getBoundingClientRect();
-    const bounds = stage.getBoundingClientRect();
-    const x = rect.left + rect.width / 2,
-      y = rect.top + rect.height * 0.53;
-    const scale = Math.min(
-      5,
-      Math.max(2.5, (innerHeight * 0.75) / rect.height),
-    );
-    const dx = innerWidth / 2 - x,
-      dy = innerHeight / 2 - y;
-    const curtain = document.createElement("div");
-    curtain.className = "map-curtain";
-    curtain.setAttribute("aria-hidden", "true");
-    document.body.append(curtain);
-    stage.style.transformOrigin =
-      x - bounds.left + "px " + (y - bounds.top) + "px";
-    const zoom = stage.animate(
-      [
-        { transform: "translate(0,0) scale(1)" },
-        { transform: `translate(${dx}px,${dy}px) scale(${scale})` },
-      ],
-      { duration: 720, easing: "cubic-bezier(.42,0,.22,1)", fill: "forwards" },
-    );
-    const cover = curtain.animate([{ opacity: 0 }, { opacity: 1 }], {
-      delay: 430,
-      duration: 290,
+async function visit(event: MouseEvent<HTMLAnchorElement>) {
+  if (
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+  const link = event.currentTarget,
+    href = link.getAttribute("href")!;
+  const reverse = href === "#roadmap";
+  const landmark = reverse
+    ? document.querySelector<HTMLAnchorElement>(
+        `#roadmap .landmark[href="#${link.dataset.from}"]`,
+      )
+    : link;
+  const target = href.startsWith("#")
+    ? document.getElementById(href.slice(1))
+    : null;
+  if (!landmark?.animate || (href.startsWith("#") && !target)) return;
+  event.preventDefault();
+  if (document.querySelector(".map-curtain")) return;
+  const curtain = document.createElement("div");
+  curtain.className = "map-curtain";
+  curtain.setAttribute("aria-hidden", "true");
+  document.body.append(curtain);
+  let zoom: Animation | undefined;
+  try {
+    if (!reverse) zoom = animateMap(landmark, false);
+    await curtain.animate([{ opacity: 0 }, { opacity: 1 }], {
+      delay: reverse ? 0 : 430,
+      duration: reverse ? 210 : 290,
       fill: "both",
-    });
-    try {
-      await cover.finished;
-      if (!target) {
-        location.assign(href);
-        return;
-      }
-      history.pushState(null, "", href);
-      target.tabIndex = -1;
-      target.focus({ preventScroll: true });
-      target.scrollIntoView({ behavior: "instant", block: "start" });
-      zoom.cancel();
-      const reveal = curtain.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 390,
-        easing: "ease-out",
-        fill: "forwards",
-      });
-      await reveal.finished;
-    } finally {
-      zoom.cancel();
-      stage.style.transformOrigin = "";
-      curtain.remove();
-      zooming.current = false;
+    }).finished;
+    if (!target) {
+      location.assign(href);
+      return;
     }
+    if (location.hash !== href) history.pushState(null, "", href);
+    target.tabIndex = -1;
+    const focus = reverse ? landmark : target;
+    focus.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: "instant", block: "start" });
+    zoom?.cancel();
+    // Measure the return landmark only after the roadmap is back in the viewport.
+    if (reverse) zoom = animateMap(landmark, true);
+    const reveal = curtain.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: reverse ? 265 : 390,
+      easing: "ease-out",
+      fill: "forwards",
+    });
+    await Promise.all([reveal.finished, reverse ? zoom?.finished : undefined]);
+  } finally {
+    zoom?.cancel();
+    curtain.remove();
   }
+}
+
+export function BackToRoadmap({
+  from,
+}: {
+  from: "about" | "terminal" | "skills" | "projects" | "contact";
+}) {
+  return (
+    <a href="#roadmap" data-from={from} className="back-map" onClick={visit}>
+      <MapIcon size={16} />
+      Back to roadmap
+    </a>
+  );
+}
+
+export default function Roadmap() {
   const [mobile, setMobile] = useState(
     () =>
       matchMedia(

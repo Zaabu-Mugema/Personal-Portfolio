@@ -1,4 +1,4 @@
-import Roadmap from "./Roadmap";
+import Roadmap, { BackToRoadmap } from "./Roadmap";
 import Skills from "./Skills";
 import World from "./World";
 import { Intro } from "./Intro";
@@ -352,6 +352,7 @@ function App() {
           <Roadmap />
           <div id="terminal" className="wrap hero">
             <div className="intro">
+              <BackToRoadmap from="terminal" />
               <div className="eyebrow">Interactive terminal</div>
               <h2>
                 Explore by command<b>.</b>
@@ -390,7 +391,10 @@ function App() {
         <Profile />
         <Skills />
         <section id="projects" className="wrap block">
-          <small>03 / Projects</small>
+          <div className="section-nav">
+            <small>03 / Projects</small>
+            <BackToRoadmap from="projects" />
+          </div>
           <h2>
             Selected work<b>.</b>
           </h2>
@@ -421,7 +425,10 @@ function App() {
         </section>
         <section className="wrap block contact" id="contact">
           <div>
-            <small>04 / Contact</small>
+            <div className="section-nav">
+              <small>04 / Contact</small>
+              <BackToRoadmap from="contact" />
+            </div>
             <h2>
               Let’s talk<b>.</b>
             </h2>
