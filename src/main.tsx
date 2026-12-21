@@ -79,7 +79,7 @@ function Studio() {
     !matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [fallback, setFallback] = useState(false);
-  const next = () => setMode((m) => (m + 1) % 3);
+  const next = () => setMode((m) => (m + 1) % 4);
   useEffect(() => {
     let dispose: (() => void) | undefined,
       alive = true;
@@ -95,18 +95,18 @@ function Studio() {
   }, []);
   return (
     <div className="studio">
-      <div className="orbit" />
-      <div className="orbit second" />
-      {["a", "b", "c", "d"].map((c) => (
-        <i key={c} className={"spark " + c} />
-      ))}
+      <div className="target" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
       {fallback ? (
         <button
           className="fallback"
           onClick={next}
           aria-label="Change computer face"
         >
-          {["•‿•", "</>", "♥"][mode]}
+          {["•‿•", ">_", "</>", "♥"][mode]}
         </button>
       ) : (
         <canvas
@@ -212,10 +212,7 @@ function App() {
           </div>
           <div className="wrap hero">
             <div className="intro">
-              <div className="eyebrow">
-                <span />
-                Hello, I’m
-              </div>
+              <div className="eyebrow">Hello, I’m</div>
               <h1>
                 Zaabu
                 <br />

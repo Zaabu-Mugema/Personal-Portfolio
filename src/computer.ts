@@ -12,7 +12,7 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
     camera = new T.OrthographicCamera(-3, 3, 3, -3, 0.1, 50);
   camera.position.set(0, 0, 12);
   const rig = new T.Group();
-  scene.add(rig, new T.HemisphereLight(0xfffaff, 0x7550c8, 1.65));
+  scene.add(rig, new T.HemisphereLight(0xe8fff5, 0x277556, 1.65));
   function light(
     color: number,
     intensity: number,
@@ -24,12 +24,12 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
     l.position.set(x, y, z);
     scene.add(l);
   }
-  light(0xffefe3, 2, -4, 6, 4);
-  light(0x8153ff, 3, 5, 2, -2);
-  light(0xbebaff, 2, -3, 1, -4);
-  const shell = 0xb1a1ee,
-    dark = 0x322552,
-    lightKey = 0xe2daff;
+  light(0xedfff7, 2, -4, 6, 4);
+  light(0x12ff94, 5, 5, 2, -2);
+  light(0x50ffc1, 4, -3, 1, -4);
+  const shell = 0x384840,
+    dark = 0x050e09,
+    lightKey = 0x7dd5a4;
   const materials = new Map<number, T.MeshStandardMaterial>();
   function box(
     w: number,
@@ -44,7 +44,11 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
     if (!materials.has(color))
       materials.set(
         color,
-        new T.MeshStandardMaterial({ color, roughness: 0.42 }),
+        new T.MeshStandardMaterial({
+          color,
+          roughness: 0.36,
+          emissive: color === 0x48ff9e ? 0x16c854 : 0,
+        }),
       );
     const m = new T.Mesh<T.BufferGeometry, T.Material>(
       new RoundedBoxGeometry(w, h, d, 3, r),
@@ -56,13 +60,13 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
   }
   // CRT housing, inset bezel and disk drive
   box(3.05, 2.97, 2.3, 0, 0.36, -0.44, shell, 0.22);
-  box(2.84, 0.33, 2.07, 0, -1.16, -0.48, 0x7965b3, 0.11);
-  box(2.7, 2.01, 0.18, 0, 0.61, 0.692, 0x76649e, 0.09);
-  box(2.55, 1.89, 0.2, 0, 0.61, 0.728, 0x241b42, 0.1);
+  box(2.84, 0.33, 2.07, 0, -1.16, -0.48, 0x17211f, 0.11);
+  box(2.7, 2.01, 0.18, 0, 0.61, 0.692, 0x507361, 0.09);
+  box(2.55, 1.89, 0.2, 0, 0.61, 0.728, 0x0b1813, 0.1);
   box(1.14, 0.105, 0.08, 0.63, -0.72, 0.7, dark);
-  box(0.94, 0.046, 0.04, 0.63, -0.72, 0.746, 0x100e21);
-  box(0.21, 0.16, 0.065, -1.13, -0.72, 0.71, 0x554874);
-  box(0.114, 0.065, 0.068, -1.13, -0.72, 0.72, 0x47ffc5);
+  box(0.94, 0.046, 0.04, 0.63, -0.72, 0.746, 0x011008);
+  box(0.21, 0.16, 0.065, -1.13, -0.72, 0.71, 0x09140f);
+  box(0.114, 0.065, 0.068, -1.13, -0.72, 0.72, 0x48ff9e);
   for (const side of [-1, 1])
     for (let i = 0; i < 10; i++)
       box(
@@ -76,7 +80,9 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
         0.015,
       );
   for (let i = 0; i < 14; i++)
-    box(0.06, 0.025, 0.7, -0.91 + i * 0.14, 1.845, -0.76, 0x6b599e, 0.01);
+    box(0.06, 0.025, 0.7, -0.91 + i * 0.14, 1.845, -0.76, 0x0b1511, 0.01);
+  // Illuminated trim along the base
+  box(2.65, 0.027, 1.98, 0, -1.265, -0.4, 0x48ff9e, 0.01);
   // Floating keyboard and two-button mouse
   box(2.85, 0.19, 1.05, -0.18, -1.48, 1.59, shell, 0.085);
   box(2.67, 0.05, 0.91, -0.18, -1.38, 1.59, dark);
@@ -91,31 +97,31 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
         -1.314,
         1.26 + row * 0.22,
         (!row && !i) || (row === 2 && i === 11)
-          ? 0xff936a
+          ? 0x48ff9e
           : i === 0 || i === 11
-            ? 0x8c69dd
+            ? 0x23a76c
             : lightKey,
       );
     }
   box(1.288, 0.126, 0.184, -0.18, -1.314, 1.92, lightKey);
   box(0.51, 0.27, 0.83, 1.74, -1.45, 1.42, shell, 0.134);
-  box(0.035, 0.028, 0.23, 1.74, -1.317, 1.22, dark);
+  box(0.035, 0.028, 0.23, 1.74, -1.317, 1.22, 0x48ff9e);
   const display = document.createElement("canvas");
   display.width = 512;
   display.height = 376;
   const ctx = display.getContext("2d")!;
   const texture = new T.CanvasTexture(display);
   texture.colorSpace = T.SRGBColorSpace;
-  const screen = box(2.39, 1.74, 0.14, 0, 0.61, 0.818, 0x100e21, 0.07);
+  const screen = box(2.39, 1.74, 0.14, 0, 0.61, 0.818, 0x011008, 0.07);
   const glass = new T.MeshBasicMaterial({ map: texture });
   screen.material = glass;
   function draw(mode: number, blink: boolean) {
     const gradient = ctx.createRadialGradient(256, 175, 10, 256, 175, 310);
-    gradient.addColorStop(0, "#252252");
-    gradient.addColorStop(1, "#08081c");
+    gradient.addColorStop(0, "#004627");
+    gradient.addColorStop(1, "#000b05");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 512, 376);
-    ctx.fillStyle = ctx.shadowColor = mode === 2 ? "#ff99c9" : "#79ffdf";
+    ctx.fillStyle = ctx.shadowColor = mode === 3 ? "#bcff83" : "#63ffab";
     ctx.shadowBlur = 17;
     if (mode === 0) {
       for (const x of [163, 321])
@@ -128,6 +134,12 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
           19,
         );
     } else if (mode === 1) {
+      ctx.font = "bold 40px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("> zk@portfolio", 54, 109);
+      ctx.fillText("> access granted", 54, 195);
+      ctx.fillText(blink ? ">" : "> _", 54, 278);
+    } else if (mode === 2) {
       ctx.font = "bold 145px monospace";
       ctx.textAlign = "center";
       ctx.fillText("</>", 256, 232);
@@ -146,7 +158,7 @@ export function mount(canvas: HTMLCanvasElement, change: () => void) {
       );
     }
     ctx.shadowBlur = 0;
-    ctx.fillStyle = "#09062642";
+    ctx.fillStyle = "#00150b55";
     for (let y = 0; y < 376; y += 6) ctx.fillRect(0, y, 512, 2);
     texture.needsUpdate = true;
   }
