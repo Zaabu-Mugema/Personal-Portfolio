@@ -13,55 +13,97 @@ const start = 2860,
 
 function RadarScene() {
   return (
-    <div className="radar" aria-hidden="true">
-      <div className="sweep" />
-      <svg viewBox="0 0 300 300" fill="none" stroke="currentColor">
-        {[29, 58, 87, 116, 139, 148].map((r) => (
-          <circle
-            key={r}
-            cx="150"
-            cy="150"
-            r={r}
-            opacity={r === 139 ? 0.75 : 0.3}
-          />
-        ))}
-        {Array.from({ length: 120 }, (_, i) => (
-          <path
+    <div className="scope" aria-hidden="true">
+      <div className="dust">
+        {Array.from({ length: 86 }, (_, i) => (
+          <i
             key={i}
-            d={i % 10 === 0 ? "M150 2v11" : "M150 2v4"}
-            transform={`rotate(${i * 3} 150 150)`}
-            opacity={i % 10 === 0 ? 1 : 0.55}
+            style={{
+              left: ((i * 61.803) % 100) + "%",
+              height: 6 + ((i * 31) % 21) + "dvh",
+              animationDelay: -((i * 17.38) % 8) + "s",
+              animationDuration: 5 + (i % 7) + "s",
+              opacity: 0.14 + (i % 6) * 0.075,
+            }}
           />
         ))}
-        <path d="M11 150H289M150 11V289" opacity=".5" />
-        <path
-          d="M52 52L248 248M52 248L248 52"
-          strokeDasharray="2 5"
-          opacity=".28"
-        />
-        <circle cx="150" cy="150" r="3" fill="currentColor" />
-        {[
-          [50, 76],
-          [133, 105],
-          [218, 53],
-          [282, 109],
-          [328, 83],
-        ].map(([angle, r]) => (
-          <g key={angle} transform={`rotate(${angle} 150 150)`}>
-            <g
-              className="echo"
-              style={{ animationDelay: 0.35 + angle / 150 + "s" }}
-            >
-              <circle cx="150" cy={150 - r} r="3" fill="currentColor" />
-              <circle cx="150" cy={150 - r} r="8" opacity=".55" />
+      </div>
+      <div className="radar">
+        <div className="sweep" />
+        <svg viewBox="-300 -300 600 600" fill="none" stroke="currentColor">
+          {[48, 100, 155, 210, 265, 289, 360, 450, 560, 695, 840, 1000].map(
+            (r) => (
+              <circle
+                key={r}
+                r={r}
+                opacity={r > 290 ? 0.095 : 0.36}
+                strokeWidth={r > 290 ? 0.55 : 1.1}
+              />
+            ),
+          )}
+          <circle r="127" strokeDasharray="10 6" opacity=".38" />
+          <circle r="240" strokeDasharray="3 5" opacity=".4" />
+          {Array.from({ length: 144 }, (_, i) => (
+            <g key={i} transform={`rotate(${i * 2.5})`}>
+              {i % 6 === 0 && (
+                <path d="M0 -22V-1200" opacity=".12" strokeWidth=".5" />
+              )}
+              <path
+                d={i % 6 === 0 ? "M0 -279V-299" : "M0 -286V-291"}
+                opacity={i % 6 === 0 ? 0.85 : 0.4}
+                strokeWidth=".8"
+              />
             </g>
-          </g>
-        ))}
-      </svg>
+          ))}
+          {[100, 155, 210, 265, 289].map((r, i) => (
+            <circle
+              key={r}
+              r={r}
+              strokeWidth={i === 4 ? 2.5 : 1.5}
+              strokeDasharray={r * 1.22 + " " + r * 5.07}
+              transform={`rotate(${i * 88 - 150})`}
+              opacity=".85"
+            />
+          ))}
+          <circle r="4" fill="white" className="beacon" />
+          {[
+            [16, 218],
+            [54, 124],
+            [92, 258],
+            [121, 175],
+            [240, 236],
+            [275, 115],
+            [326, 176],
+            [342, 71],
+          ].map(([angle, r], i) => (
+            <g
+              key={angle}
+              transform={`rotate(${angle} 0 0) translate(0 ${-r})`}
+            >
+              <g
+                className="echo"
+                style={{ animationDelay: 0.35 + angle / 120 + "s" }}
+              >
+                <circle r="3.1" fill="#edfffb" className="beacon" />
+                {i % 3 === 0 && (
+                  <>
+                    <circle r="13" opacity=".72" />
+                    <circle r="23" opacity=".35" strokeWidth=".65" />
+                  </>
+                )}
+              </g>
+            </g>
+          ))}
+        </svg>
+      </div>
+      <div className="telemetry">
+        ZK / 01
+        <br />
+        RADAR ONLINE
+      </div>
     </div>
   );
 }
-
 const Radar = memo(RadarScene);
 export function Intro({ done }: { done: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -96,20 +138,8 @@ export function Intro({ done }: { done: () => void }) {
       onCancel={done}
       aria-label="Portfolio introduction"
     >
-      <div className="dust" aria-hidden="true">
-        {Array.from({ length: 145 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              left: ((i * 61.803) % 100) + "%",
-              top: ((i * i * 23.542) % 110) + "%",
-              animationDelay: -(i % 53) * 0.15 + "s",
-            }}
-          />
-        ))}
-      </div>
+      <Radar />
       <div className="console">
-        <Radar />
         <div className="identity">Zaabu Kyabayinze</div>
         <div className="terminal" aria-hidden="true">
           {messages.map((line, i) => {
