@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/space-grotesk";
 import "./site.css";
-import portrait from "../owner.jpg";
+import Profile from "./Profile";
 import sentinel from "../sentinel.png";
 import nasa from "../NasaPj.png";
 import bot from "../l'oreal.png";
@@ -378,48 +378,31 @@ function App() {
             </div>
           </div>
         </section>
-        <section className="wrap block bio" id="about">
-          <img src={portrait} loading="lazy" alt="Zaabu Kyabayinze" />
-          <div>
-            <small>01 / About me</small>
-            <h2>
-              Hi, I’m Zaabu<b>.</b>
-            </h2>
-            <p>
-              I study computer science at Rowan University. I like building
-              interfaces that help people make sense of data, whether that means
-              browsing space photography or tracing a series of security alerts.
-            </p>
-            <p>
-              My current interests include software architecture, accessible
-              interfaces and the systems behind them.
-            </p>
-            <div id="skills">
-              <small>02 / Skills</small>
-              <div className="tags">
-                {[
-                  "React",
-                  "TypeScript",
-                  "Three.js",
-                  "JavaScript",
-                  "HTML",
-                  "CSS",
-                  "Python",
-                  "GitHub",
-                  "IntelliJ",
-                  "BlueJ",
-                  "Microsoft Access",
-                  "Excel",
-                  "Project management",
-                  "Teamwork",
-                  "Leadership",
-                  "Problem solving",
-                  "Critical thinking",
-                ].map((s) => (
-                  <span key={s}>{s}</span>
-                ))}
-              </div>
-            </div>
+        <Profile />
+        <section id="skills" className="wrap block">
+          <small>02 / Skills</small>
+          <div className="tags">
+            {[
+              "React",
+              "TypeScript",
+              "Three.js",
+              "JavaScript",
+              "HTML",
+              "CSS",
+              "Python",
+              "GitHub",
+              "IntelliJ",
+              "BlueJ",
+              "Microsoft Access",
+              "Excel",
+              "Project management",
+              "Teamwork",
+              "Leadership",
+              "Problem solving",
+              "Critical thinking",
+            ].map((s) => (
+              <span key={s}>{s}</span>
+            ))}
           </div>
         </section>
         <section id="projects" className="wrap block">

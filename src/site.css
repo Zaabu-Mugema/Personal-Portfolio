@@ -345,7 +345,6 @@ footer {
   margin: 12px 0 34px;
 }
 .grid,
-.bio,
 .contact {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -385,16 +384,9 @@ article small {
 .source {
   margin-top: 16px;
 }
-.bio {
-  grid-template-columns: 35% 1fr;
-  gap: 8%;
-}
-.bio img {
-  height: auto;
-  border-radius: 8px;
-}
+
 #skills {
-  padding: 35px 0 10px;
+  padding: 48px 0;
 }
 .tags {
   display: flex;
@@ -511,7 +503,6 @@ footer {
     );
   }
   .grid,
-  .bio,
   .contact {
     grid-template-columns: 1fr;
     gap: 40px;
@@ -519,9 +510,7 @@ footer {
   .block {
     padding: 55px 0;
   }
-  .bio img {
-    max-width: 285px;
-  }
+
   footer {
     font-size: 12px;
   }
@@ -598,7 +587,6 @@ footer svg,
     14px/1.4 Consolas,
     monospace;
 }
-.bio img,
 .shot {
   border: 1px solid #5fffb062;
 }
