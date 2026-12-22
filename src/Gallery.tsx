@@ -43,108 +43,146 @@ const featured = {
 } as const;
 const projects = [
   {
-    title: "NASA Explorer",
-    image: nasa,
-    slug: "nasa-explorer",
-    tint: "#55ccff",
-    stack: "JavaScript · NASA API",
+    title: "L’Oréal Smart Product Advisor",
+    category: "AI / WEB DEVELOPMENT",
     description:
-      "Pick a date range and explore NASA’s Astronomy Picture of the Day archive as a gallery.",
-    about:
-      "I built NASA Explorer to make it easy to browse several days of astronomy images at once. Visitors choose a start and end date, and the app requests the matching entries from NASA’s Astronomy Picture of the Day API. A canvas animation adds a moving star field behind the gallery.",
-    features: [
-      "Date range selection",
-      "Gallery of daily astronomy images",
-      "Animated star field",
-      "Random space facts",
+      "An interactive, voice-enabled AI beauty advisor designed to help users discover skincare and makeup products through personalized recommendations and natural conversation.",
+    about: [
+      "The L’Oréal Smart Product Advisor is a web-based conversational assistant designed to improve how customers discover beauty products and skincare solutions. I developed an interactive interface that allows users to explore product recommendations based on their individual skin types, concerns and preferences.",
+      "The application combines a structured recommendation experience with a conversational chatbot, allowing users to ask questions about products and skincare routines. I integrated browser-based speech capabilities to support voice interaction, making the experience more accessible and engaging.",
+      "The project focuses on creating a more personalized digital shopping experience while demonstrating how conversational interfaces and AI-powered functionality can improve customer engagement in e-commerce.",
     ],
-    technologies: "JavaScript · NASA APOD API · HTML Canvas · CSS",
+    features: [
+      "Interactive skincare and beauty product recommendations",
+      "Skin type and concern selection",
+      "Conversational chatbot interface",
+      "Voice interaction using the Web Speech API",
+      "Responsive user interface",
+      "Product discovery through natural-language interaction",
+    ],
+    technologies: "HTML · CSS · JavaScript · Web Speech API",
     demonstrates:
-      "I worked with date-based API requests, rendered a gallery from the response, and adapted the canvas animation to the browser window.",
-    ...projectLinks("Nasa-Project"),
-  },
-  {
-    title: "L’Oréal Chatbot",
+      "Front-end development, conversational interface design, browser API integration, user experience design and AI application development.",
     image: bot,
     slug: "loreal-chatbot",
     tint: "#ff94c8",
     stack: "JavaScript · Web Speech API",
-    description:
-      "Ask a beauty advisor about skincare and makeup by voice and get personalized recommendations.",
-    about:
-      "I designed a product advisor that starts with two questions about skin concerns and skin type. Those choices give the conversation a starting point. Visitors can then ask follow-up questions by typing or speaking and listen to the replies.",
-    features: [
-      "Skin type and concern questionnaire",
-      "Personalized product suggestions",
-      "Voice and text input",
-      "Spoken responses",
-    ],
-    technologies: "JavaScript · Web Speech API · HTML · CSS",
-    demonstrates:
-      "I combined a guided questionnaire with conversational UI, speech recognition, and text-to-speech playback.",
     ...projectLinks("L-oreal-Chatbot"),
   },
   {
-    title: "charity: water",
+    title: "Water Drop — Charity: Water",
+    category: "GAME DEVELOPMENT",
+    description:
+      "An interactive browser-based arcade game developed to raise awareness about global clean-water challenges through simple, engaging gameplay.",
+    about: [
+      "I developed Water Drop during the Global Career Accelerator web development program. Charity: Water challenged us to build a browser game that would raise awareness of the global clean-water crisis and introduce players to the organization’s mission.",
+      "The game places users in a timed challenge where they collect blue water droplets while avoiding objects representing pollution. Players have 30 seconds to earn as many points as possible, introducing an element of competition and replayability.",
+      "Beyond the gameplay, the experience incorporates educational information explaining the importance of clean water and its impact on health, education and opportunity. A leaderboard adds another layer of engagement, encouraging users to improve their scores.",
+      "The project demonstrates how interactive software can communicate meaningful social issues through accessible and entertaining experiences.",
+    ],
+    features: [
+      "Interactive click-based arcade gameplay",
+      "Timed 30-second challenges",
+      "Scoring and leaderboard functionality",
+      "Positive and negative object recognition",
+      "Educational content about clean-water access",
+      "Direct links to Charity: Water",
+    ],
+    technologies: "HTML · CSS · JavaScript",
+    demonstrates:
+      "Interactive front-end development, game mechanics, event handling, user engagement, interface design and translating a real-world mission into a digital experience.",
     image: water,
     slug: "charity-water",
     tint: "#ffd45a",
     stack: "Web game · JavaScript",
-    description:
-      "A browser game about access to clean water, built during the Global Career Accelerator program.",
-    about:
-      "I created Water Drop during the Global Career Accelerator program to introduce the issue of clean water access through play. Players race the clock to collect blue drops while avoiding polluted water. After a round they can check their score and learn more about charity: water’s work.",
-    features: [
-      "Timed rounds and live scoring",
-      "Clean and polluted water targets",
-      "Bonus rounds and level statistics",
-      "Locally saved high scores",
-    ],
-    technologies: "JavaScript · HTML · CSS · Bootstrap · Web Storage",
-    demonstrates:
-      "I used timers, collision checks, and score updates to manage the game loop. Browser storage keeps high scores available between visits.",
     ...projectLinks("Charity-Water-Game"),
   },
   {
-    title: "Sustainable Intel",
+    title: "Intel — Sustainability Through the Ages",
+    category: "CLIENT PROJECT",
+    description:
+      "An interactive digital storytelling experience showcasing Intel’s technological evolution and its journey toward a more sustainable future.",
+    about: [
+      "Sustainability Through the Ages is a client-focused web development project created around Intel’s commitment to technological innovation and environmental responsibility.",
+      "I wanted visitors to be able to move between moments in Intel’s history and explore how its environmental priorities changed over time.",
+      "I developed an interactive timeline that guides visitors through important milestones in Intel’s history, connecting the company’s technological achievements with its evolving sustainability initiatives.",
+      "The experience includes horizontally navigable timeline entries, visual storytelling and supporting information about Intel’s RISE strategy, renewable electricity initiatives, water stewardship and net-zero commitments.",
+      "By combining historical storytelling with interactive web elements, the project makes complex corporate sustainability information easier to explore and understand.",
+    ],
+    features: [
+      "Interactive horizontal timeline",
+      "Chronological company milestones",
+      "Visual storytelling with supporting imagery",
+      "Sustainability and environmental impact information",
+      "Dedicated sections highlighting Intel’s RISE strategy",
+      "Newsletter subscription interface",
+    ],
+    technologies: "HTML · CSS · JavaScript · Bootstrap",
+    demonstrates:
+      "Client-oriented development, interactive storytelling, information architecture, responsive interface design and translating complex information into accessible digital experiences.",
     image: intel,
     slug: "sustainable-intel",
     tint: "#69aaff",
     stack: "HTML · CSS",
-    description:
-      "Explore the milestones in Intel’s sustainability efforts through a visual timeline.",
-    about:
-      "I built a visual timeline that puts Intel’s processor milestones alongside its environmental goals. Each entry pairs a year with a short explanation, so visitors can explore how the company’s technology and sustainability priorities changed over time.",
-    features: [
-      "Year-labeled milestone cards",
-      "Processor history",
-      "Environmental milestones",
-      "Section navigation",
-    ],
-    technologies: "HTML · CSS · Bootstrap",
-    demonstrates:
-      "I organized historical material into a navigable timeline and used typography, spacing, and a responsive layout to make the entries easy to scan.",
     ...projectLinks("intel-project-2"),
   },
   {
-    title: "L’Oréal Routine Builder",
+    title: "NASA Space Explorer",
+    category: "API INTEGRATION",
+    description:
+      "An interactive space exploration application that uses NASA’s Astronomy Picture of the Day API to bring daily astronomical discoveries directly to users.",
+    about: [
+      "NASA Space Explorer is a web application designed to make astronomy and space imagery more accessible through an interactive experience powered by NASA’s public API.",
+      "The application connects to NASA’s Astronomy Picture of the Day service, allowing users to explore astronomical images and discoveries associated with different dates.",
+      "I added custom date ranges so visitors can retrieve and explore a collection of images from any period in the archive.",
+      "The project demonstrates how external APIs can be integrated into a front-end application to retrieve dynamic information and present it through an intuitive interface.",
+      "It also provided an opportunity to explore asynchronous data retrieval, user input handling and the development of an application that relies on an external data source.",
+    ],
+    features: [
+      "NASA Astronomy Picture of the Day API integration",
+      "Custom date-range selection",
+      "Dynamic retrieval of astronomical imagery",
+      "Interactive space exploration interface",
+      "User-controlled image discovery",
+      "API-driven content presentation",
+    ],
+    technologies: "HTML · CSS · JavaScript · NASA APOD API",
+    demonstrates:
+      "REST API integration, asynchronous JavaScript, dynamic content rendering, date handling, data retrieval and front-end application development.",
+    image: nasa,
+    slug: "nasa-explorer",
+    tint: "#55ccff",
+    stack: "JavaScript · NASA API",
+    ...projectLinks("Nasa-Project"),
+  },
+  {
+    title: "L’Oréal Smart Routine Builder",
+    category: "INTERACTIVE WEB APP",
+    description:
+      "An interactive skincare personalization tool that helps users build customized beauty routines based on their skin concerns, preferences and product selections.",
+    about: [
+      "The L’Oréal Smart Routine Builder is an interactive web application designed to simulate a personalized skincare consultation and product discovery experience.",
+      "The application allows users to explore skincare products, make selections and generate a customized routine based on their individual preferences and skincare needs.",
+      "I developed a dynamic front-end experience that organizes recommendations into different stages of a skincare routine, including cleansing, treating and moisturizing.",
+      "The interface also incorporates a conversational assistant, allowing users to ask questions about products and skincare routines. A selfie-upload interface provides an additional pathway for personalized skin-analysis functionality.",
+      "The goal was to demonstrate how interactive web applications can recreate elements of a personalized beauty consultation while simplifying product discovery and routine building.",
+    ],
+    features: [
+      "Interactive product selection",
+      "Personalized skincare routine generation",
+      "Skincare categories including cleansing, treating and moisturizing",
+      "Selected-products interface",
+      "Selfie-upload interface for skin-analysis functionality",
+      "Conversational product and routine assistant",
+      "Dynamic front-end interactions",
+    ],
+    technologies: "HTML · CSS · JavaScript",
+    demonstrates:
+      "Dynamic UI development, conditional rendering, application logic, interactive forms, product recommendation experiences and front-end architecture.",
     image: routine,
     slug: "loreal-routine-builder",
     tint: "#e3abff",
     stack: "JavaScript · CSS",
-    description:
-      "Choose a skin type and concerns to build a step-by-step routine from cleanser to moisturizer.",
-    about:
-      "I built a routine planner for visitors who want to understand how their products fit together. They can browse the catalog by category, gather products in a selection list, and generate a routine. A guided quiz helps visitors who are unsure where to start.",
-    features: [
-      "Product category filters",
-      "Guided skincare quiz",
-      "Saved product selections",
-      "Step-by-step routine generation",
-    ],
-    technologies: "JavaScript · HTML · CSS · Web Storage",
-    demonstrates:
-      "I connected catalog filtering, a multistep quiz, and persistent selections so visitors can return to their choices and refine a routine.",
     ...projectLinks("09-prj-loreal-routine-builder"),
   },
 ] as const;
@@ -604,10 +642,10 @@ export default function Gallery() {
                             Explore project <ArrowRight size={18} />
                           </span>
                         </div>
-                        <h3>
-                          {p.title}
-                          <span>0{i + 1}</span>
-                        </h3>
+                        <div className="work-category">
+                          <span>{p.category}</span> 0{i + 1}
+                        </div>
+                        <h3>{p.title}</h3>
                         <Tags stack={p.stack} />
                       </a>
                       <Links project={p} />
@@ -672,7 +710,9 @@ export default function Gallery() {
                 <small>
                   {selected.slug === "sentinel"
                     ? "Featured project / Case study"
-                    : "Project / 0" + (projects.indexOf(selected) + 1)}
+                    : selected.category +
+                      " / 0" +
+                      (projects.indexOf(selected) + 1)}
                 </small>
                 <h2 id="work-title">
                   {selected.title}
@@ -699,7 +739,9 @@ export default function Gallery() {
             ) : (
               <div className="project-study">
                 <h3>About the project</h3>
-                <p>{selected.about}</p>
+                {selected.about.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
                 <img src={selected.image} alt={selected.title + " interface"} />
                 <h3>Key features</h3>
                 <ul className="study-features">

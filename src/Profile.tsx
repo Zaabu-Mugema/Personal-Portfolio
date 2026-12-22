@@ -114,8 +114,8 @@ export default function Profile() {
             can trace failed sign-ins and record what they find.
           </p>
           <p data-reveal="">
-            I took a more visual approach with NASA Explorer, turning daily
-            astronomy photos into a gallery you can browse by date. I’m
+            I took a more visual approach with NASA Space Explorer, turning
+            daily astronomy photos into a gallery you can browse by date. I’m
             especially interested in accessible interfaces and the software
             architecture behind them.
           </p>
