@@ -197,38 +197,41 @@ export default function Gallery() {
               e.currentTarget.style.removeProperty("--tilt")
             }
           >
-            <div className="work-card">
-              <a
-                className="work-open"
-                href={"#project/" + p.slug}
-                aria-label={"Explore project " + p.title}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-                  e.preventDefault();
-                  origin.current = e.currentTarget;
-                  history.pushState(
-                    { gallery: true },
-                    "",
-                    e.currentTarget.hash,
-                  );
-                  select(p);
-                }}
-              >
-                <div className="work-art">
-                  <div className="work-window">
-                    <img loading="lazy" src={p.image} alt="" />
+            <div className="work-slab">
+              <div className="work-card">
+                <a
+                  className="work-open"
+                  href={"#project/" + p.slug}
+                  aria-label={"Explore project " + p.title}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)
+                      return;
+                    e.preventDefault();
+                    origin.current = e.currentTarget;
+                    history.pushState(
+                      { gallery: true },
+                      "",
+                      e.currentTarget.hash,
+                    );
+                    select(p);
+                  }}
+                >
+                  <div className="work-art">
+                    <div className="work-window">
+                      <img loading="lazy" src={p.image} alt="" />
+                    </div>
+                    <span className="explore">
+                      Explore project <ArrowRight size={18} />
+                    </span>
                   </div>
-                  <span className="explore">
-                    Explore project <ArrowRight size={18} />
-                  </span>
-                </div>
-                <h3>
-                  {p.title}
-                  <span>0{i + 1}</span>
-                </h3>
-                <Tags stack={p.stack} />
-              </a>
-              <Links project={p} />
+                  <h3>
+                    {p.title}
+                    <span>0{i + 1}</span>
+                  </h3>
+                  <Tags stack={p.stack} />
+                </a>
+                <Links project={p} />
+              </div>
             </div>
           </article>
         ))}

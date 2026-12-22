@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="440" viewBox="0 0 680 440">
+ <defs>
+  <pattern id="stars" width="137" height="119" patternUnits="userSpaceOnUse">
+   <path d="M13 21h1M93 34h1M42 64h1M114 91h1M71 113h1" stroke="#acfff1" opacity=".45" stroke-linecap="round"/>
+  </pattern>
+  <radialGradient id="a"><stop stop-color="#cefff4"/><stop offset=".22" stop-color="#52ffcf"/><stop offset="1" stop-color="#26ffbe" stop-opacity="0"/></radialGradient>
+  <circle id="node" r="6" fill="url(#a)"/>
+ </defs>
+ <rect width="680" height="440" fill="url(#stars)"/>
+ <path d="M0 175L98 54 191 81 236 0M0 175L134 214 98 54 271 154 191 81 134 214 260 301 271 154 408 193 499 103 622 147 680 175M408 193L560 268 622 147 499 103 560 268 443 361 408 193 260 301 236 440M443 361L621 392 560 268" fill="none" stroke="#52cccd" opacity=".22" stroke-width=".8"/>
+ <g opacity=".75"><use href="#node" x="98" y="54"/><use href="#node" x="191" y="81"/><use href="#node" x="134" y="214"/><use href="#node" x="271" y="154"/><use href="#node" x="260" y="301"/><use href="#node" x="408" y="193"/><use href="#node" x="499" y="103"/><use href="#node" x="622" y="147"/><use href="#node" x="560" y="268"/><use href="#node" x="443" y="361"/></g>
+</svg>
