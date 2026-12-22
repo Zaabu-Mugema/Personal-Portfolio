@@ -11,7 +11,8 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Activity,
+  Terminal,
+  TriangleAlert,
   ArrowUpRight,
 } from "lucide-react";
 import { github, newTab } from "./profileLinks";
@@ -43,6 +44,19 @@ const checkpoints = [
       "Nine failures in 5.23 seconds. Check for an outdated service password or credential guessing.",
   },
 ];
+// One display line per synthetic Windows event, keyed by replay record ID.
+const logs = [
+  "4625  Network logon failed",
+  "4625  Same source detected",
+  "4625  Same account targeted",
+  "4625  4 matching failures",
+  "CLUSTER  5 failures grouped",
+  "4625  Cluster count = 6",
+  "4625  Cluster count = 7",
+  "ALERT  Rule 60204 · Level 10",
+  "REVIEW  9 failures in 5.23s",
+];
+
 function Replay({ hidden }: { hidden: boolean }) {
   const panel = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -50,9 +64,16 @@ function Replay({ hidden }: { hidden: boolean }) {
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [count, setCount] = useState(1);
-  const finished = count === 9;
+  const [chars, setChars] = useState(() => (paused ? logs[0].length : 0));
+  const line = logs[count - 1];
+  const typed = chars >= line.length;
+  const finished = count === logs.length && typed;
+  const alert = count > 8 || (count === 8 && typed);
+  const feed = useRef<HTMLDivElement>(null);
   const playing = !paused && !finished;
-  const checkpoint = checkpoints.filter((c) => c.at <= count).at(-1)!;
+  const checkpoint = checkpoints
+    .filter((c) => c.at <= (typed ? count : Math.max(1, count - 1)))
+    .at(-1)!;
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry.intersectionRatio >= 0.45),
@@ -63,17 +84,27 @@ function Replay({ hidden }: { hidden: boolean }) {
   }, []);
   useEffect(() => {
     if (!playing || hidden || !visible) return;
-    const timer = setTimeout(
-      () => setCount((n) => Math.min(9, n + 1)),
-      checkpoint.at === count ? 2650 : 940,
+    const timer = window.setTimeout(
+      () => {
+        if (!typed) {
+          setChars((n) =>
+            matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? line.length
+              : n + 1,
+          );
+        } else {
+          setCount((n) => n + 1);
+          setChars(0);
+        }
+      },
+      typed ? (checkpoint.at === count ? 2200 : 420) : 28,
     );
-    return () => clearTimeout(timer);
-  }, [count, checkpoint, playing, hidden, visible]);
-  const points = Array.from({ length: count }, (_, i) => [
-    12 + 47 * i,
-    110 - i * 11.5,
-  ]);
-  const [x, y] = points[count - 1];
+    return () => window.clearTimeout(timer);
+  }, [chars, typed, line, checkpoint, count, playing, hidden, visible]);
+  useEffect(() => {
+    const el = feed.current!;
+    el.scrollTop = el.scrollHeight;
+  }, [count, chars]);
   return (
     <div
       className="incident"
@@ -83,11 +114,14 @@ function Replay({ hidden }: { hidden: boolean }) {
     >
       <div className="incident-bar">
         <span>
-          <Activity size={16} /> Synthetic replay
+          <Terminal size={16} /> Sentinel / Replay
         </span>
         <button
           onClick={() => {
-            if (finished) setCount(1);
+            if (finished) {
+              setCount(1);
+              setChars(0);
+            }
             setPaused(finished ? false : !paused);
           }}
         >
@@ -102,62 +136,35 @@ function Replay({ hidden }: { hidden: boolean }) {
         </button>
       </div>
       <div className="incident-body">
-        <div className="incident-count">
-          <span>
-            <strong>{String(count).padStart(2, "0")}</strong> Failed sign-ins
-          </span>
-          <span>EVENT 4625</span>
+        <div className="log-prompt">
+          <b>analyst@sentinel</b> ~ $ <span>replay winlog</span>
         </div>
-        <svg
-          className="incident-plot"
-          viewBox="0 0 400 126"
-          role="img"
-          aria-label={count + " of 9 simulated failures. " + checkpoint.label}
+        <div className="log-meta">
+          SYNTHETIC DATA <span>Windows / 4625</span>
+        </div>
+        <div
+          className="log-feed"
+          ref={feed}
+          role="log"
+          aria-label="Simulated event stream"
+          aria-live="off"
         >
-          <defs>
-            <linearGradient id="eventFill" x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="#41ffc1" stopOpacity=".34" />
-              <stop offset="1" stopColor="#41ffc1" stopOpacity=".01" />
-            </linearGradient>
-          </defs>
-          {[18, 41, 64, 87, 110].map((v) => (
-            <path key={v} d={`M0 ${v}H400`} stroke="#aaffda20" />
-          ))}
-          {Array.from({ length: 9 }, (_, i) => (
-            <path
+          <div className="log-ready">› Wazuh connected · replay only</div>
+          <div className="log-ready">› Watching network sign-ins…</div>
+          {logs.slice(0, count).map((text, i) => (
+            <div
               key={i}
-              d={`M${12 + i * 47} 4v116`}
-              stroke="#aaffda22"
-              strokeDasharray="3 4"
-            />
+              className="log-entry"
+              data-level={i >= 7 ? "high" : i === 4 ? "group" : "info"}
+            >
+              <span>{9901 + i}</span>
+              <div>
+                {i === count - 1 ? text.slice(0, chars) : text}
+                {i === count - 1 && playing && <i aria-hidden="true" />}
+              </div>
+            </div>
           ))}
-          <polygon
-            points={`12,120 ${points.join(" ")} ${x},120`}
-            fill="url(#eventFill)"
-          />
-          <polyline
-            points={points.join(" ")}
-            fill="none"
-            stroke="#50ffab"
-            strokeWidth="2.5"
-          />
-          {points.map(([px, py], i) => (
-            <circle
-              key={i}
-              cx={px}
-              cy={py}
-              r={4}
-              fill={i >= 7 ? "#ffc178" : "#50ffab"}
-            />
-          ))}
-          <circle
-            cx={x}
-            cy={y}
-            r={10}
-            fill="none"
-            stroke={count >= 8 ? "#ffc178" : "#50ffab"}
-          />
-        </svg>
+        </div>{" "}
         <div className="incident-steps">
           {checkpoints.map((c) => (
             <button
@@ -167,6 +174,7 @@ function Replay({ hidden }: { hidden: boolean }) {
               onClick={() => {
                 setPaused(true);
                 setCount(c.at);
+                setChars(logs[c.at - 1].length);
               }}
             >
               #{c.at}
@@ -175,10 +183,18 @@ function Replay({ hidden }: { hidden: boolean }) {
         </div>
         <div
           className="incident-result"
-          data-alert={count >= 8}
+          data-alert={alert}
           aria-live={playing ? "off" : "polite"}
         >
-          <strong>{checkpoint.label}</strong>
+          <strong>
+            {alert ? (
+              <>
+                <TriangleAlert size={16} /> High severity · Level 10
+              </>
+            ) : (
+              checkpoint.label
+            )}
+          </strong>
           <p>{checkpoint.detail}</p>
         </div>
       </div>
