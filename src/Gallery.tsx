@@ -150,12 +150,12 @@ export default function Gallery() {
   const [paused, setPaused] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const [hovering, setHovering] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const [touching, setTouching] = useState(false);
   const [visible, setVisible] = useState(false);
   const rotating =
-    visible && !paused && !hovering && !focused && !touching && !selected;
+    visible && !paused && !hovered && !focused && !touching && !selected;
   useLayoutEffect(() => {
     const el = stage.current!;
     let inView = false;
@@ -449,13 +449,17 @@ export default function Gallery() {
           </div>
           {projects.map((p, i) => {
             const offset = distanceTo(i);
+            const raised = hovered === p.slug;
+            const interactive = raised || offset === 0;
             return (
-              <article
+              <div
+                className="orbit-slot"
+                data-raised={raised}
                 key={p.slug}
                 data-offset={offset}
-                aria-hidden={offset !== 0}
+                aria-hidden={!interactive}
                 onClick={() => {
-                  if (offset) seek(turn + offset);
+                  if (offset && !raised) seek(turn + offset);
                 }}
                 style={
                   {
@@ -464,51 +468,61 @@ export default function Gallery() {
                   } as CSSProperties
                 }
                 onPointerEnter={(e) => {
-                  if (e.pointerType !== "touch") setHovering(true);
+                  if (e.pointerType !== "touch" && !e.buttons)
+                    setHovered(p.slug);
                 }}
-                onPointerMove={offset === 0 ? tilt : undefined}
+
                 onPointerLeave={(e) => {
-                  setHovering(false);
-                  e.currentTarget.style.removeProperty("--tilt");
+                  setHovered((current) =>
+                    current === p.slug ? null : current,
+                  );
                 }}
               >
-                <div className="work-slab" inert={offset !== 0}>
-                  <div className="work-card">
-                    <a
-                      className="work-open"
-                      href={"#project/" + p.slug}
-                      aria-label={"Explore project " + p.title}
-                      onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)
-                          return;
-                        e.preventDefault();
-                        origin.current = e.currentTarget;
-                        history.pushState(
-                          { gallery: true },
-                          "",
-                          e.currentTarget.hash,
-                        );
-                        select(p);
-                      }}
-                    >
-                      <div className="work-art">
-                        <div className="work-window">
-                          <img loading="lazy" src={p.image} alt="" />
+                <article
+                  data-offset={offset}
+                  onPointerMove={interactive ? tilt : undefined}
+                  onPointerLeave={(e) =>
+                    e.currentTarget.style.removeProperty("--tilt")
+                  }
+                >
+                  <div className="work-slab" inert={!interactive}>
+                    <div className="work-card">
+                      <a
+                        className="work-open"
+                        href={"#project/" + p.slug}
+                        aria-label={"Explore project " + p.title}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)
+                            return;
+                          e.preventDefault();
+                          origin.current = e.currentTarget;
+                          history.pushState(
+                            { gallery: true },
+                            "",
+                            e.currentTarget.hash,
+                          );
+                          select(p);
+                        }}
+                      >
+                        <div className="work-art">
+                          <div className="work-window">
+                            <img loading="lazy" src={p.image} alt="" />
+                          </div>
+                          <span className="explore">
+                            Explore project <ArrowRight size={18} />
+                          </span>
                         </div>
-                        <span className="explore">
-                          Explore project <ArrowRight size={18} />
-                        </span>
-                      </div>
-                      <h3>
-                        {p.title}
-                        <span>0{i + 1}</span>
-                      </h3>
-                      <Tags stack={p.stack} />
-                    </a>
-                    <Links project={p} />
+                        <h3>
+                          {p.title}
+                          <span>0{i + 1}</span>
+                        </h3>
+                        <Tags stack={p.stack} />
+                      </a>
+                      <Links project={p} />
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </div>
             );
           })}
         </div>

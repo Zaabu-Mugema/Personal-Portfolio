@@ -16,6 +16,7 @@
   position: relative;
   display: grid;
   isolation: isolate;
+  container-type: inline-size;
   justify-items: center;
   padding: 68px 0 42px;
   overflow: clip;
@@ -115,53 +116,93 @@
   opacity: 0.65;
   transition: border-color 0.5s;
 }
-.work-grid article {
+@property --project-lift {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.orbit-slot {
   grid-area: 1/1;
   display: grid;
   width: var(--size);
   min-width: 0;
-  perspective: 1100px;
+  position: relative;
+  pointer-events: none;
   --angle: calc(var(--longitude) + var(--spin));
+  --x: calc(var(--radius) * sin(var(--angle)));
+  --y: calc(var(--radius) * (sin(12deg) * cos(var(--angle)) - 0.21));
+  --z: calc(var(--radius) * (cos(12deg) * cos(var(--angle)) - 1));
   --face: calc(-36deg * sin(var(--angle)));
-  opacity: clamp(0, calc((cos(var(--angle)) + 0.04) * 3), 1);
-  filter: brightness(clamp(0.45, calc(0.34 + 0.72 * cos(var(--angle))), 1));
-  /* Orbit the globe, then counter-rotate the front so the text stays readable. */
-  transform: perspective(1050px) translateY(calc(var(--radius) * -0.21))
-    translateZ(calc(-1 * var(--radius))) rotateX(-12deg) rotateY(var(--angle))
-    translateZ(var(--radius)) rotateY(calc(-1 * var(--angle))) rotateX(12deg)
-    rotateY(var(--face));
+  --limit: max(0px, calc(45cqw - var(--size) * 0.55));
+  z-index: 1;
 }
-.work-grid article[data-offset="0"] {
+.orbit-slot:is([data-offset="-1"], [data-offset="1"]) {
+  z-index: 2;
+}
+.orbit-slot[data-offset="0"] {
   z-index: 3;
 }
-.work-grid article:not([data-offset="0"]) {
-  z-index: 1;
-  pointer-events: none;
+.orbit-slot[data-raised="true"] {
+  z-index: 5;
 }
-.work-grid article:is([data-offset="-1"], [data-offset="1"]) {
+/* Keep the original hit area while the card moves inward from the edge. */
+.orbit-slot[data-raised="true"]:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  transform: perspective(1050px) translate3d(var(--x), var(--y), var(--z))
+    rotateY(var(--face));
+}
+.orbit-slot article {
+  display: grid;
+  min-width: 0;
+  perspective: 1100px;
+  --rest: calc(1 - var(--project-lift));
+  --front-x: clamp(calc(-1 * var(--limit)), var(--x), var(--limit));
+  transform: perspective(1050px)
+    translate3d(
+      calc(var(--x) * var(--rest) + var(--front-x) * var(--project-lift)),
+      calc(var(--y) * var(--rest) - 6px * var(--project-lift)),
+      calc(var(--z) * var(--rest) + 42px * var(--project-lift))
+    )
+    rotateY(calc(var(--face) * var(--rest)));
+  transition: --project-lift 0.32s cubic-bezier(0.2, 0.75, 0.25, 1);
+  opacity: clamp(0, calc((cos(var(--angle)) + 0.04) * 3), 1);
+  filter: brightness(clamp(0.45, calc(0.34 + 0.72 * cos(var(--angle))), 1));
+}
+.orbit-slot:is([data-offset="-1"], [data-offset="0"], [data-offset="1"])
+  article {
   pointer-events: auto;
   cursor: pointer;
-  z-index: 2;
+}
+.orbit-slot[data-raised="true"] article {
+  --project-lift: 1;
+  opacity: 1;
+  filter: brightness(1.12);
+}
+.work-grid:has([data-raised="true"]) .orbit-slot[data-raised="false"] article {
+  filter: brightness(0.58);
 }
 @media (max-width: 650px) {
   .work-grid {
     --radius: calc(var(--size) * 0.94);
   }
 }
-.work-grid article:not([data-offset="0"]) .work-slab {
+.orbit-slot[data-raised="false"] article:not([data-offset="0"]) .work-slab {
   pointer-events: none;
 }
-.work-grid article:not([data-offset="0"]) .explore {
+.orbit-slot[data-raised="false"] article:not([data-offset="0"]) .explore {
   opacity: 0;
 }
-.work-grid article[data-offset="0"] .work-card {
+.orbit-slot:is([data-offset="0"], [data-raised="true"]) .work-card {
   box-shadow:
     inset 0 0 24px var(--soft),
     inset 0 1px 2px white,
     0 0 10px var(--rim),
     0 0 44px var(--soft);
 }
-.work-grid article[data-offset="0"]:before {
+.orbit-slot:is([data-offset="0"], [data-raised="true"]) article:before {
   content: "";
   position: absolute;
   inset: 94% 6% -10%;
@@ -442,22 +483,19 @@
     opacity: 0;
     transform: translate(-50%, 14px);
   }
-  .work-grid article:hover .work-card {
+  .work-grid .orbit-slot[data-raised="true"] .work-card {
     border-color: var(--tint);
     box-shadow:
       inset 0 0 22px var(--soft),
       0 0 10px var(--rim),
-      0 0 22px var(--soft);
+      0 0 48px var(--soft);
   }
   .work-grid article:hover .work-card:after {
     opacity: 0.65;
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .work-grid article:is([data-offset="-1"], [data-offset="1"]):hover {
-    filter: brightness(0.84);
-  }
-  .work-grid article[data-offset="0"]:hover .work-slab {
+  .orbit-slot[data-raised="true"] .work-slab {
     transform: translateZ(12px) rotateX(2deg) var(--tilt, rotateX(0deg));
     transition: transform 0.21s ease-out;
   }
