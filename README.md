@@ -11,7 +11,11 @@ npm ci
 npm run dev
 ```
 
-Run `npm run build` to check types and create a static site in `dist/`. Run `npm run preview` to serve that build. Publish the contents of `dist/` to a static host. Relative asset URLs support a repository subpath.
+Run `npm run build` to check types and create a static site in `dist/`. Run `npm run preview` to serve that build.
+
+## Deployment
+
+Each push to `main` runs the [Pages workflow](https://github.com/Zaabu-Mugema/Personal-Portfolio/actions/workflows/pages.yml). It installs locked dependencies, checks TypeScript, builds the site and publishes `dist/` to the [live portfolio](https://zaabu-mugema.github.io/Personal-Portfolio/). A failed build leaves the previous deployment live. To redeploy the current version manually, select **Run workflow** on `main`.
 
 ## Explore the scene
 
