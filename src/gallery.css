@@ -134,7 +134,12 @@
   position: relative;
   pointer-events: none;
   --angle: calc(var(--longitude) + var(--spin));
-  --x: calc(var(--radius) * sin(var(--angle)));
+  /* Compensate for perspective crowding as cards round the sides. */
+  --lateral: sin(var(--angle));
+  --x: calc(
+    var(--size) * var(--lateral) * (1.1 + 0.96 * pow(var(--lateral), 6))
+  );
+  --camera: calc(var(--size) * 3.5);
   --y: calc(var(--radius) * (sin(12deg) * cos(var(--angle)) - 0.21));
   --z: calc(var(--radius) * (cos(12deg) * cos(var(--angle)) - 1));
   --face: calc(-36deg * sin(var(--angle)));
@@ -170,8 +175,8 @@
   position: absolute;
   inset: 0;
   pointer-events: auto;
-  transform: perspective(1050px) translate3d(var(--x), var(--y), var(--z))
-    rotateY(var(--face));
+  transform: perspective(var(--camera))
+    translate3d(var(--x), var(--y), var(--z)) rotateY(var(--face));
 }
 .orbit-slot[data-side="left"] {
   --side: -1;
@@ -188,13 +193,13 @@
   perspective: 1100px;
   --rest: calc(1 - var(--project-lift) - var(--retreat));
   --edge: max(calc(var(--size) * 1.24), 42cqw);
-  transform: perspective(1050px)
+  transform: perspective(var(--camera))
     translate3d(
       calc(var(--x) * var(--rest) + var(--side) * var(--edge) * var(--retreat)),
       calc(var(--y) * var(--rest) - 6px * var(--project-lift)),
       calc(
-        var(--z) * var(--rest) + 144px * var(--project-lift) - 300px *
-          var(--retreat)
+        var(--z) * var(--rest) + var(--camera) * 0.137 * var(--project-lift) -
+          var(--camera) * 0.286 * var(--retreat)
       )
     )
     rotateY(
@@ -205,7 +210,7 @@
     --retreat var(--lift-time) cubic-bezier(0.22, 0.68, 0.24, 1),
     filter 0.25s;
   opacity: calc(
-    clamp(0, (cos(var(--angle)) + 0.04) * 3, 1) *
+    clamp(0, cos(var(--angle)) * 3.5, 1) *
       (1 - var(--fade, 0.78) * var(--retreat))
   );
   filter: brightness(clamp(0.45, calc(0.34 + 0.72 * cos(var(--angle))), 1));
