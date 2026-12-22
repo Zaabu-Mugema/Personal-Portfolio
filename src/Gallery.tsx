@@ -363,6 +363,10 @@ export default function Gallery() {
     document.getElementById("projects")?.scrollIntoView();
   }
 
+  const hoveredIndex = projects.findIndex(
+    (p) => p.slug === (hovered ?? returning),
+  );
+  const hoveredOffset = hoveredIndex < 0 ? 0 : distanceTo(hoveredIndex);
   return (
     <section id="projects" className="wrap block">
       <div className="section-nav">
@@ -465,11 +469,13 @@ export default function Gallery() {
           {projects.map((p, i) => {
             const offset = distanceTo(i);
             const raised = hovered === p.slug;
-            const interactive = raised || offset === 0;
+            const interactive = raised || (!hovered && offset === 0);
             return (
               <div
                 className="orbit-slot"
                 data-raised={raised}
+                data-side={offset < hoveredOffset ? "left" : "right"}
+                data-distant={Math.abs(offset - hoveredOffset) > 1}
                 data-returning={returning === p.slug && !raised}
                 key={p.slug}
                 data-offset={offset}

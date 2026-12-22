@@ -116,6 +116,11 @@
   opacity: 0.65;
   transition: border-color 0.5s;
 }
+@property --retreat {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 @property --project-lift {
   syntax: "<number>";
   inherits: false;
@@ -168,22 +173,41 @@
   transform: perspective(1050px) translate3d(var(--x), var(--y), var(--z))
     rotateY(var(--face));
 }
+.orbit-slot[data-side="left"] {
+  --side: -1;
+}
+.orbit-slot[data-side="right"] {
+  --side: 1;
+}
+.orbit-slot[data-distant="true"] {
+  --fade: 1;
+}
 .orbit-slot article {
   display: grid;
   min-width: 0;
   perspective: 1100px;
-  --rest: calc(1 - var(--project-lift));
+  --rest: calc(1 - var(--project-lift) - var(--retreat));
+  --edge: max(calc(var(--size) * 1.24), 42cqw);
   transform: perspective(1050px)
     translate3d(
-      calc(var(--x) * var(--rest)),
+      calc(var(--x) * var(--rest) + var(--side) * var(--edge) * var(--retreat)),
       calc(var(--y) * var(--rest) - 6px * var(--project-lift)),
-      calc(var(--z) * var(--rest) + 144px * var(--project-lift))
+      calc(
+        var(--z) * var(--rest) + 144px * var(--project-lift) - 300px *
+          var(--retreat)
+      )
     )
-    rotateY(calc(var(--face) * var(--rest)));
+    rotateY(
+      calc(var(--face) * var(--rest) - var(--side) * 34deg * var(--retreat))
+    );
   transition:
     --project-lift var(--lift-time) cubic-bezier(0.22, 0.68, 0.24, 1),
+    --retreat var(--lift-time) cubic-bezier(0.22, 0.68, 0.24, 1),
     filter 0.25s;
-  opacity: clamp(0, calc((cos(var(--angle)) + 0.04) * 3), 1);
+  opacity: calc(
+    clamp(0, (cos(var(--angle)) + 0.04) * 3, 1) *
+      (1 - var(--fade, 0.78) * var(--retreat))
+  );
   filter: brightness(clamp(0.45, calc(0.34 + 0.72 * cos(var(--angle))), 1));
 }
 .orbit-slot:is([data-offset="-1"], [data-offset="0"], [data-offset="1"])
@@ -191,13 +215,17 @@
   pointer-events: auto;
   cursor: pointer;
 }
+.work-grid:has([data-raised="true"]) .orbit-slot[data-distant="true"] article {
+  pointer-events: none;
+}
 .orbit-slot[data-raised="true"] article {
   --project-lift: 1;
   opacity: 1;
   filter: brightness(1.12);
 }
 .work-grid:has([data-raised="true"]) .orbit-slot[data-raised="false"] article {
-  filter: brightness(0.58);
+  --retreat: 1;
+  filter: brightness(0.65) saturate(0.65) blur(1.5px);
 }
 @media (max-width: 650px) {
   .work-grid {
