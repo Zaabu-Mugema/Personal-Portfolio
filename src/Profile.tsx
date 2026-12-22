@@ -1,13 +1,9 @@
 import { github, linkedin, newTab, resume } from "./profileLinks";
 import { BackToRoadmap } from "./Roadmap";
 import { useLayoutEffect, useRef } from "react";
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  Fingerprint,
-  Shield,
-  ScanFace,
-} from "lucide-react";
+import { ArrowDownRight, FileText, Fingerprint, Shield, ScanFace } from "lucide-react";
+import { FaLinkedin } from "react-icons/fa";
+import { SiGithub } from "react-icons/si";
 import portrait from "../owner.jpg";
 import "./profile.css";
 
@@ -83,13 +79,13 @@ export default function Profile() {
           </figure>
           <div className="profile-links">
             <a href={github} {...newTab}>
-              GitHub <ArrowUpRight size={15} />
+              <SiGithub size={18} aria-hidden="true" /> GitHub
             </a>
             <a href={linkedin} {...newTab}>
-              LinkedIn <ArrowUpRight size={15} />
+              <FaLinkedin size={18} aria-hidden="true" /> LinkedIn
             </a>
             <a href={resume} {...newTab}>
-              Résumé <ArrowUpRight size={15} />
+              <FileText size={18} aria-hidden="true" /> Résumé
             </a>
           </div>
         </div>
