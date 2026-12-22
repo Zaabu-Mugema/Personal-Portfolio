@@ -5,7 +5,14 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
-import { ArrowUpRight, ArrowLeft, ArrowRight, CodeXml } from "lucide-react";
+import {
+  ArrowUpRight,
+  ArrowLeft,
+  ArrowRight,
+  Pause,
+  Play,
+  CodeXml,
+} from "lucide-react";
 import { github, newTab } from "./profileLinks";
 import { BackToRoadmap } from "./Roadmap";
 import "./gallery.css";
@@ -140,6 +147,47 @@ export default function Gallery() {
     ),
   );
   const stage = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [hovering, setHovering] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const rotating =
+    visible && !paused && !hovering && !focused && !touching && !selected;
+  useLayoutEffect(() => {
+    const el = stage.current!;
+    let inView = false;
+    const update = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.intersectionRatio >= 0.35;
+        update();
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(el);
+    document.addEventListener("visibilitychange", update);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const respectMotion = () => {
+      if (motion.matches) setPaused(true);
+    };
+    motion.addEventListener("change", respectMotion);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      motion.removeEventListener("change", respectMotion);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (!rotating) return;
+    const timer = window.setTimeout(
+      () => setTurn((current) => current + 1),
+      7000,
+    );
+    return () => clearTimeout(timer);
+  }, [rotating, turn]);
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
   const dragged = useRef(false);
   // Keep the rotation continuous when crossing the last/first project.
@@ -202,6 +250,7 @@ export default function Gallery() {
     }
   }
   function endDrag(e: PointerEvent<HTMLDivElement>) {
+    setTouching(false);
     const start = drag.current;
     if (start && start.id !== e.pointerId) return;
     drag.current = null;
@@ -273,6 +322,13 @@ export default function Gallery() {
         aria-roledescription="carousel"
         aria-label="Selected projects"
         tabIndex={0}
+        onFocus={(e) =>
+          setFocused(
+            e.target.matches(":focus-visible") &&
+              !e.target.closest(".rotation-toggle"),
+          )
+        }
+        onBlur={() => setFocused(false)}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
             e.preventDefault();
@@ -284,6 +340,7 @@ export default function Gallery() {
       >
         <div
           className="work-grid"
+          data-rotating={rotating}
           style={
             {
               "--rotation": -turn * degrees + "deg",
@@ -294,6 +351,7 @@ export default function Gallery() {
           onDragStart={(e) => e.preventDefault()}
           onPointerDown={(e) => {
             if (!e.isPrimary || e.button !== 0) return;
+            setTouching(true);
             dragged.current = false;
             drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
           }}
@@ -301,8 +359,10 @@ export default function Gallery() {
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
           onPointerLeave={(e) => {
-            if (!e.currentTarget.hasPointerCapture(e.pointerId))
+            if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
+              setTouching(false);
               drag.current = null;
+            }
           }}
           onClickCapture={(e) => {
             if (dragged.current && e.detail) {
@@ -357,10 +417,14 @@ export default function Gallery() {
                     "--longitude": i * degrees + "deg",
                   } as CSSProperties
                 }
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "touch") setHovering(true);
+                }}
                 onPointerMove={offset === 0 ? tilt : undefined}
-                onPointerLeave={(e) =>
-                  e.currentTarget.style.removeProperty("--tilt")
-                }
+                onPointerLeave={(e) => {
+                  setHovering(false);
+                  e.currentTarget.style.removeProperty("--tilt");
+                }}
               >
                 <div className="work-slab" inert={offset !== 0}>
                   <div className="work-card">
@@ -406,6 +470,15 @@ export default function Gallery() {
           <button aria-label="Previous project" onClick={() => step(-1)}>
             <ArrowLeft size={20} />
           </button>
+          <button
+            className="rotation-toggle"
+            aria-label={
+              paused ? "Play project rotation" : "Pause project rotation"
+            }
+            onClick={() => setPaused((value) => !value)}
+          >
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+          </button>
           <div className="project-dots">
             {projects.map((p, i) => (
               <button
@@ -416,7 +489,7 @@ export default function Gallery() {
               />
             ))}
           </div>
-          <span aria-live="polite" aria-atomic="true">
+          <span aria-live={rotating ? "off" : "polite"} aria-atomic="true">
             <span className="spoken-title">{projects[active].title}, </span>
             <b>0{active + 1}</b> / 0{projects.length}
           </span>
