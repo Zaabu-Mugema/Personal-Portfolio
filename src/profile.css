@@ -39,6 +39,13 @@
   gap: clamp(30px, 5vw, 76px);
   align-items: center;
 }
+.profile-portrait {
+  --links-gap: 8px;
+  --links-height: 40px;
+  display: grid;
+  justify-items: center;
+  gap: var(--links-gap);
+}
 .badge {
   margin: 0;
   position: relative;
@@ -48,17 +55,19 @@
   border-radius: 8px;
   background: linear-gradient(145deg, #103528, #04100c 70%);
   box-shadow: 0 0 70px #00ff8010;
-  justify-self: center;
 }
 @media (width > 760px) {
-  .profile-layout .badge {
-    --badge-width: min(38cqi, 420px, 80svh - 122px);
+  .profile-portrait {
+    --links-space: calc(var(--links-gap) + var(--links-height));
+    --badge-width: min(38cqi, 420px, (100svh - var(--links-space)) * 0.8 - 122px);
     /* The 4:5 image sits inside 22px of horizontal trim and 60px of vertical trim and caption. */
     --badge-height: calc((var(--badge-width) - 22px) * 1.25 + 60px);
-    width: var(--badge-width);
     position: sticky;
     align-self: start;
-    top: calc((100svh + 83px - var(--badge-height)) / 2);
+    top: calc((100svh + 83px - var(--badge-height) - var(--links-space)) / 2);
+  }
+  .badge {
+    width: var(--badge-width);
   }
 }
 .portrait-frame {
@@ -154,15 +163,17 @@
 }
 .profile-links {
   display: flex;
+  justify-content: space-evenly;
+  width: 100%;
+  max-width: 365px;
   flex-wrap: wrap;
-  gap: 0 clamp(14px, 2vw, 26px);
-  margin-top: 8px;
+  gap: 0 8px;
 }
 .profile-links a {
-  min-height: 40px;
+  min-height: var(--links-height);
   gap: 4px;
   color: #d2eee1;
-  font-size: 14px;
+  font-size: clamp(13px, 1.55vw, 14px);
   font-weight: 600;
 }
 .profile-links svg,

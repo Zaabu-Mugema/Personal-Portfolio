@@ -63,23 +63,36 @@ export default function Profile() {
         </span>
       </div>
       <div className="profile-layout">
-        <figure className="badge" data-reveal="">
-          <div className="portrait-frame">
-            <img
-              src={portrait}
-              width="563"
-              height="938"
-              alt="Zaabu Kyabayinze"
-            />
-            <div className="scan-beam" />
-            <div className="viewfinder" />
+        <div className="profile-portrait">
+          <figure className="badge" data-reveal="">
+            <div className="portrait-frame">
+              <img
+                src={portrait}
+                width="563"
+                height="938"
+                alt="Zaabu Kyabayinze"
+              />
+              <div className="scan-beam" />
+              <div className="viewfinder" />
+            </div>
+            <figcaption>
+              <ScanFace size={20} /> ZK-01{" "}
+              <span className="barcode" aria-hidden="true" />
+              <Fingerprint size={24} />
+            </figcaption>
+          </figure>
+          <div className="profile-links">
+            <a href={github} {...newTab}>
+              GitHub <ArrowUpRight size={15} />
+            </a>
+            <a href={linkedin} {...newTab}>
+              LinkedIn <ArrowUpRight size={15} />
+            </a>
+            <a href={resume} {...newTab}>
+              Résumé <ArrowUpRight size={15} />
+            </a>
           </div>
-          <figcaption>
-            <ScanFace size={20} /> ZK-01{" "}
-            <span className="barcode" aria-hidden="true" />
-            <Fingerprint size={24} />
-          </figcaption>
-        </figure>
+        </div>
         <div className="profile-info">
           <div data-reveal="">
             <h2 id="profile-name">
@@ -96,17 +109,6 @@ export default function Profile() {
                 <dd>Software development &amp; cybersecurity</dd>
               </div>
             </dl>
-            <div className="profile-links">
-              <a href={github} {...newTab}>
-                GitHub <ArrowUpRight size={15} />
-              </a>
-              <a href={linkedin} {...newTab}>
-                LinkedIn <ArrowUpRight size={15} />
-              </a>
-              <a href={resume} {...newTab}>
-                Résumé <ArrowUpRight size={15} />
-              </a>
-            </div>
           </div>
           <p data-reveal="">
             I'm Zaabu Kyabayinze, a Computer Science student at Rowan University
