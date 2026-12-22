@@ -84,7 +84,7 @@
 }
 .landmark {
   position: absolute;
-  width: min(15.5cqw, 26cqh);
+  width: min(21cqw, 32cqh);
   aspect-ratio: 170/176;
   transform: translate(-50%, -76.136%);
   display: block;
@@ -121,10 +121,6 @@
 }
 .landmark span:after {
   content: " ]";
-}
-.landmark i {
-  font-style: normal;
-  color: var(--accent);
 }
 .lit-edge {
   filter: drop-shadow(0 0 5px #53ffba);
@@ -171,7 +167,7 @@
 }
 @media (max-aspect-ratio: 4/5), (max-width: 660px) and (orientation: portrait) {
   .landmark {
-    width: min(34cqw, 18cqh);
+    width: min(43cqw, 26cqh);
   }
   .landmark span {
     font-size: clamp(11px, 3.3cqw, 16px);

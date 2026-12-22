@@ -1,6 +1,12 @@
 import { BackToRoadmap } from "./Roadmap";
 import { useLayoutEffect, useRef } from "react";
-import { ArrowDownRight, Fingerprint, Shield, ScanFace } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Fingerprint,
+  Shield,
+  ScanFace,
+} from "lucide-react";
 import portrait from "../owner.jpg";
 import "./profile.css";
 
@@ -89,6 +95,17 @@ export default function Profile() {
                 <dd>Software development &amp; cybersecurity</dd>
               </div>
             </dl>
+            <div className="profile-links">
+              <a href="https://github.com/Zaabu-Mugema">
+                GitHub <ArrowUpRight size={15} />
+              </a>
+              <a href="https://www.linkedin.com/in/zaabu-kyabayinze-397549354/">
+                LinkedIn <ArrowUpRight size={15} />
+              </a>
+              <a href="https://drive.google.com/file/d/1q4SPJzX0WpTxWO1SlP4lkMTArIyJ71e2/view">
+                Résumé <ArrowUpRight size={15} />
+              </a>
+            </div>
           </div>
           <p data-reveal="">
             I like building interfaces that help people make sense of data. In

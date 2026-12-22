@@ -1,5 +1,4 @@
 import { useState, useEffect, type MouseEvent } from "react";
-import { SiGithub } from "react-icons/si";
 import { Pause, Play, Map as MapIcon } from "lucide-react";
 import "./roadmap.css";
 
@@ -151,96 +150,15 @@ function Landmark({ id }: { id: string }) {
           </g>
         </>
       );
-    case "Résumé":
-      return (
-        <>
-          <Block w={40} y={-7} />
-          <g transform="translate(-27 -86) skewY(-18)">
-            <path
-              d="M0 0H41L56 15V75H0Z"
-              fill="#bcebdc"
-              stroke="#395c57"
-              strokeWidth="3"
-            />
-            <path d="M41 0V15H56" fill="#557c6d" />
-            <circle cx="14" cy="17" r="6" fill="#175445" />
-            <path
-              d="M9 31H46M9 40H38M9 49H46M9 58H30"
-              stroke="#24765b"
-              strokeWidth="4"
-            />
-          </g>
-        </>
-      );
-    case "GitHub":
-      return (
-        <>
-          <Block w={31} h={14} y={-8} />
-          <g transform="translate(0 -61) skewY(10)">
-            <circle r="40" fill="#091614" stroke="#445e5a" strokeWidth="6" />
-            <circle r="36" stroke={mint} fill="none" />
-            <SiGithub x="-26" y="-26" size={52} color="#bcffe5" />
-          </g>
-        </>
-      );
-    default:
-      return (
-        <>
-          <Block w={35} h={18} y={-10} />
-          <g transform="translate(0 -61) skewY(-12)">
-            <path
-              d="M0 -44L38 -28V-5Q38 26 0 45Q-38 26 -38 -5V-28Z"
-              fill="url(#steel)"
-              stroke={mint}
-              strokeWidth="2"
-            />
-            <path
-              d="M0 -34L29 -22V-4Q29 20 0 35Q-29 20 -29 -4V-22Z"
-              fill="#031c15"
-              stroke="#238967"
-            />
-            <path
-              d="M-10 -4V-12a10 10 0 0 1 20 0V-4"
-              fill="none"
-              stroke={mint}
-              strokeWidth="4"
-            />
-            <rect
-              x="-15"
-              y="-5"
-              width="30"
-              height="22"
-              rx="3"
-              fill={mint}
-              className="lit-edge"
-            />
-            <path d="M0 2v9" stroke="#002115" strokeWidth="4" />
-          </g>
-        </>
-      );
   }
 }
 
 const places = [
-  ["About me", "#about", 270, 201],
-  ["Projects", "#projects", 600, 143],
-  ["Contact me", "#contact", 930, 201],
-  ["Skills", "#skills", 107, 354],
-  [
-    "Résumé",
-    "https://drive.google.com/file/d/1q4SPJzX0WpTxWO1SlP4lkMTArIyJ71e2/view",
-    1093,
-    354,
-  ],
-  [
-    "Sentinel",
-    "https://zaabu-mugema.github.io/AI-Powerred-SOC-dashboard/",
-    338,
-    555,
-  ],
-  ["GitHub", "https://github.com/Zaabu-Mugema", 862, 555],
+  ["About me", "#about"],
+  ["Skills", "#skills"],
+  ["Projects", "#projects"],
+  ["Contact me", "#contact"],
 ] as const;
-
 function animateMap(link: HTMLAnchorElement, reverse: boolean) {
   const stage = link.parentElement!;
   const rect = link.getBoundingClientRect(),
@@ -282,10 +200,8 @@ async function visit(event: MouseEvent<HTMLAnchorElement>) {
         `#roadmap .landmark[href="#${source}"]`,
       )
     : link;
-  const target = href.startsWith("#")
-    ? document.getElementById(href.slice(1))
-    : null;
-  if (!landmark?.animate || (href.startsWith("#") && !target)) return;
+  const target = document.getElementById(href.slice(1));
+  if (!landmark?.animate || !target) return;
   event.preventDefault();
   if (document.querySelector(".map-curtain")) return;
   const curtain = document.createElement("div");
@@ -300,10 +216,6 @@ async function visit(event: MouseEvent<HTMLAnchorElement>) {
       duration: reverse ? 210 : 290,
       fill: "both",
     }).finished;
-    if (!target) {
-      location.assign(href);
-      return;
-    }
     if (location.hash !== href) history.pushState(null, "", href);
     target.tabIndex = -1;
     const focus = reverse ? landmark : target;
@@ -358,30 +270,18 @@ export default function Roadmap() {
   }, []);
   const W = mobile ? 520 : 1200,
     H = mobile ? 950 : 660;
-  const nodes = places.map(([name, href, x, y], i) => {
-    const row = Math.floor(i / 2);
-    return {
-      name,
-      href,
-      x: mobile ? (i === places.length - 1 ? 260 : i % 2 ? 392 : 128) : x,
-      y: mobile ? 149 + row * 201 + (row > 1 ? 105 : 0) : y,
-    };
-  });
   const cx = W / 2,
-    cy = mobile ? 454 : 337;
-  function route(x: number, y: number, i: number) {
-    const sign = x < cx ? -1 : 1;
-    if (mobile) {
-      if (x === cx) return `M${cx} ${cy}V${y}`;
-      const middle = y + (y < cy ? 54 : -54);
-      const dx = sign * (i < 2 ? 22 : 48);
-      return `M${cx} ${cy}l${dx} ${Math.sign(y - cy) * 20}V${middle}L${x} ${y}`;
-    }
-    if (x === cx) return `M600 337l-137 -69l67 -34L600 ${y + 38}V${y}`;
-    if (y === 354)
-      return `M600 337l${sign * 197} -99l${sign * 224} 112l${sign * 36} -18L${x} ${y}`;
-    return `M600 337l${sign * 231} ${y < cy ? -116 : 116}l${sign * 29} ${y < cy ? 15 : -15}L${x} ${y}`;
-  }
+    cy = H / 2;
+  const nodes = places.map(([name, href], i) => {
+    const dx = i % 2 ? 1 : -1;
+    const dy = i < 2 ? -1 : 1;
+    const x = cx + dx * (mobile ? 134 : 342);
+    const y = cy + dy * (mobile ? 245 : 166) + 28;
+    const path = mobile
+      ? `M${cx} ${cy}l${dx * 62} ${dy * 32}V${y - dy * 37}L${x} ${y}`
+      : `M${cx} ${cy}l${dx * 170} ${dy * 86}l${dx * 44} ${-dy * 22}L${x} ${y}`;
+    return { name, href, x, y, path };
+  });
   return (
     <section
       id="roadmap"
@@ -434,12 +334,12 @@ export default function Roadmap() {
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#mapGrid)" />
-          {nodes.map(({ x, y, name }, i) => (
+          {nodes.map(({ path, name }, i) => (
             <g key={name} className={"trace" + (active === i ? " active" : "")}>
-              <path d={route(x, y, i)} />
+              <path d={path} />
               <path
                 className="packet"
-                d={route(x, y, i)}
+                d={path}
                 pathLength="100"
                 style={{ animationDelay: -i * 0.48 + "s" }}
               />
@@ -482,10 +382,7 @@ export default function Roadmap() {
                 <Landmark id={name} />
               </g>
             </svg>
-            <span>
-              {name}
-              {!href.startsWith("#") && <i aria-hidden="true"> ↗</i>}
-            </span>
+            <span>{name}</span>
           </a>
         ))}
       </div>

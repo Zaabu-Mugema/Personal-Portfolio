@@ -54,7 +54,6 @@ header.glass {
 }
 .bar,
 nav,
-.bottom,
 footer,
 .actions,
 .tools,
@@ -196,14 +195,6 @@ p {
 .outline:hover,
 .talk:hover {
   border-color: var(--accent);
-}
-.bottom {
-  gap: 26px;
-  font-size: 14px;
-  color: #b6cec1;
-}
-.bottom svg {
-  width: 15px;
 }
 .studio {
   position: relative;
@@ -443,10 +434,6 @@ footer {
   .tools {
     bottom: -10px;
   }
-  .bottom {
-    position: static;
-    margin: 14px auto 0;
-  }
   #home {
     background: radial-gradient(
       ellipse 70% 31% at 50% 71%,
@@ -507,7 +494,6 @@ footer {
   font-weight: 700;
 }
 .talk,
-.bottom svg,
 article h3 svg,
 .source,
 .tools svg,
@@ -695,15 +681,6 @@ section[tabindex="-1"]:focus,
 .contact-terminal:focus {
   outline: none;
 }
-.contact-terminal .bottom {
-  justify-content: center;
-  gap: clamp(12px, 1.8vw, 28px);
-  flex-wrap: wrap;
-  margin: 14px 0 0;
-}
-.contact-terminal .bottom a {
-  gap: 4px;
-}
 @media (max-width: 760px) {
   .contact {
     grid-template-columns: 1fr;
@@ -768,8 +745,5 @@ section[tabindex="-1"]:focus,
   }
   .contact-terminal .prompt {
     margin-top: 0;
-  }
-  .contact-terminal .bottom {
-    margin-top: 3px;
   }
 }

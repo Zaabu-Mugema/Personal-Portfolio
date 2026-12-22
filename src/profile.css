@@ -141,7 +141,24 @@
   max-width: 63ch;
   font-size: clamp(16px, 1.25vw, 18px);
 }
-.profile-info a {
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(14px, 2vw, 26px);
+  margin-top: 8px;
+}
+.profile-links a {
+  min-height: 40px;
+  gap: 4px;
+  color: #d2eee1;
+  font-size: 14px;
+  font-weight: 600;
+}
+.profile-links svg,
+.profile-links a:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+.profile-info > a {
   margin-top: 24px;
   font-weight: 600;
   color: var(--accent);

@@ -447,17 +447,6 @@ function App() {
           </div>
           <div id="terminal" className="contact-terminal">
             <Studio />
-            <div className="bottom">
-              <a href={github}>
-                GitHub <ArrowUpRight />
-              </a>
-              <a href="https://www.linkedin.com/in/zaabu-kyabayinze-397549354/">
-                LinkedIn <ArrowUpRight />
-              </a>
-              <a href="https://drive.google.com/file/d/1q4SPJzX0WpTxWO1SlP4lkMTArIyJ71e2/view">
-                Résumé <ArrowUpRight />
-              </a>
-            </div>
           </div>
         </section>
       </main>
