@@ -1,0 +1,259 @@
+.roadmap {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    #0c2423,
+    #060f11 54%,
+    #020707 90%
+  );
+  border-block: 1px solid var(--line);
+  height: 100dvh;
+  scroll-margin-top: -88px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: clamp(96px, 12dvh, 135px) 0 12px;
+}
+.map-head {
+  width: min(90%, 1320px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: auto;
+  position: relative;
+  z-index: 1;
+}
+.map-head h2 {
+  font-size: clamp(29px, 3.2vw, 50px);
+  letter-spacing: -0.055em;
+}
+.map-head small {
+  font-size: 12px;
+}
+.map-head button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  justify-content: center;
+  color: var(--accent);
+}
+.map-stage {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  margin: 0;
+  container-type: size;
+}
+.paths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  mask-image: radial-gradient(ellipse 80% 80%, black 62%, transparent);
+}
+.trace {
+  stroke: #59eeb3;
+  stroke-opacity: 0.65;
+  stroke-width: 1.6;
+  fill: none;
+  stroke-linejoin: round;
+}
+.packet {
+  stroke: #bcffea;
+  stroke-width: 3;
+  stroke-opacity: 1;
+  stroke-dasharray: 4 96;
+  animation: travel 4s linear infinite;
+}
+.trace.active {
+  stroke: #69ffd0;
+  stroke-opacity: 1;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px #40e99a);
+}
+.still .packet {
+  animation-play-state: paused;
+}
+@keyframes travel {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.landmark {
+  position: absolute;
+  width: min(18cqw, 29cqh);
+  aspect-ratio: 170/176;
+  transform: translate(-50%, -76.136%);
+  display: block;
+  text-align: center;
+}
+.landmark > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+.landmark span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 94%;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: #e4fff5;
+  background: #06100fed;
+  font:
+    600 clamp(12px, 1.32cqw, 20px) Consolas,
+    monospace;
+  letter-spacing: 0.075em;
+  padding: 4px 7px;
+}
+.landmark span:before,
+.landmark span:after {
+  color: var(--accent);
+  opacity: 0.75;
+}
+.landmark span:before {
+  content: "[ ";
+}
+.landmark span:after {
+  content: " ]";
+}
+.landmark i {
+  font-style: normal;
+  color: var(--accent);
+}
+.lit-edge {
+  filter: drop-shadow(0 0 5px #53ffba);
+}
+.landmark .object {
+  transition:
+    transform 0.3s,
+    filter 0.3s;
+}
+.landmark:is(:hover, :focus-visible) .object {
+  transform: translateY(-10px);
+  filter: drop-shadow(0 0 7px #51ffbf99);
+}
+.landmark:is(:hover, :focus-visible) span {
+  color: var(--accent);
+  box-shadow: 0 0 18px #51ffbf26;
+}
+.map-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: radial-gradient(ellipse at center, #072019, #020605 70%);
+  opacity: 0;
+}
+.map-head {
+  pointer-events: none;
+}
+.map-head button {
+  pointer-events: auto;
+}
+@media (min-aspect-ratio: 6/5) {
+  .roadmap {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .map-head {
+    position: absolute;
+    inset: clamp(96px, 12dvh, 135px) 0 auto;
+  }
+}
+@media (max-width: 760px) {
+  .roadmap {
+    padding-top: 80px;
+  }
+}
+@media (max-aspect-ratio: 4/5), (max-width: 660px) and (orientation: portrait) {
+  .landmark {
+    width: min(34cqw, 19cqh);
+  }
+  .landmark span {
+    font-size: clamp(11px, 3.3cqw, 16px);
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .map-head {
+    top: 76px;
+  }
+  .map-head h2 {
+    font-size: 20px;
+  }
+  .map-head small {
+    display: none;
+  }
+  .map-head button {
+    width: 32px;
+    height: 32px;
+  }
+  .roadmap {
+    padding: 86px 0 16px;
+  }
+  .landmark span {
+    font-size: 10px;
+    padding: 1px 2px;
+    letter-spacing: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landmark .object {
+    transition: none;
+  }
+}
+@media (max-width: 440px) {
+  nav.open {
+    gap: clamp(8px, 3vw, 14px);
+    font-size: 13px;
+  }
+}
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+a.back-map {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  border: 1px solid #50ffab50;
+  border-radius: 6px;
+  background: #071811;
+  padding: 10px 13px;
+  color: #afffd7;
+  font:
+    13px/1.3 Consolas,
+    monospace;
+  white-space: nowrap;
+}
+a.back-map:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 18px #50ffab24;
+}
+.profile-heading .back-map {
+  order: 3;
+}
+.intro .back-map {
+  margin-bottom: 24px;
+}
+@media (max-width: 760px) {
+  .profile-heading {
+    flex-wrap: wrap;
+  }
+  .profile-heading span {
+    order: 4;
+    flex-basis: 100%;
+  }
+  a.back-map {
+    font-size: 12px;
+    padding: 10px;
+  }
+}

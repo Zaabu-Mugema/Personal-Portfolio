@@ -1,0 +1,312 @@
+html:has(.boot[open]) {
+  overflow: hidden;
+}
+.boot {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  background: #000;
+  color: #51ffcd;
+  font:
+    14px/1.5 Consolas,
+    monospace;
+  --signal: #51ffcd;
+}
+.boot::backdrop {
+  background: transparent;
+}
+.boot[open] {
+  display: grid;
+  place-items: center;
+}
+.boot.dissolve {
+  animation: dissolve 0.78s ease both;
+}
+.scope,
+.dust,
+.console {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scope {
+  background: radial-gradient(
+    ellipse at center,
+    #00322f 0%,
+    #001315 43%,
+    #000608 75%,
+    #000 100%
+  );
+  animation: boot-in 0.65s both;
+}
+.dust {
+  mask-image: radial-gradient(circle, transparent 10%, #0005 42%, black 80%);
+}
+.dust i {
+  position: absolute;
+  top: -30dvh;
+  width: 3px;
+  background: linear-gradient(transparent, #41fc75 89%, #80f5ff);
+  mask-image: repeating-linear-gradient(black 0 4px, transparent 4px 7px);
+  animation: rain linear infinite;
+}
+@keyframes rain {
+  to {
+    transform: translateY(135dvh);
+  }
+}
+.telemetry {
+  position: absolute;
+  left: 3vw;
+  top: 4dvh;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #65cfa8;
+  text-shadow: 0 0 6px black;
+}
+.radar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 99dvh;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #16e7ba;
+  background: radial-gradient(#00ffbf17, transparent 70%);
+  animation: boot-in 0.42s 0.28s both;
+}
+.radar svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: visible;
+}
+.sweep {
+  position: absolute;
+  inset: 1.8%;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 255deg,
+    #00e6bc0d 282deg,
+    #00f8ba44 343deg,
+    #0affcd99 359deg,
+    #cafff8 360deg
+  );
+  animation: spin 3s 0.35s linear infinite;
+}
+.sweep:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 50%;
+  background: #cefff7;
+  box-shadow:
+    0 0 5px 1px #00ffde,
+    0 0 14px 4px #00ffbdbb;
+}
+.beacon {
+  filter: drop-shadow(0 0 3px #00ffcc) drop-shadow(0 0 8px #00ffbb);
+}
+.echo {
+  animation: ping 3s linear infinite both;
+}
+.console {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 4dvh;
+  background: linear-gradient(transparent 50%, #000809bb 70%, #000607ec);
+  animation: boot-in 0.6s 0.9s both;
+}
+.identity {
+  font:
+    700 clamp(22px, min(7.6vw, 6dvh), 68px)/1.1 "Space Grotesk Variable",
+    sans-serif;
+  letter-spacing: -0.045em;
+  color: #edfffa;
+  animation: identify 0.67s 0.93s both;
+  text-shadow: 0 2px 16px #000;
+}
+.terminal,
+.meter {
+  width: min(82vw, 390px);
+  text-align: left;
+  margin-top: 1.8dvh;
+  font-size: clamp(12px, 1.8dvh, 16px);
+}
+.terminal {
+  color: #bde6db;
+  height: 4.5em;
+}
+.terminal span,
+.meter output {
+  color: var(--signal);
+}
+.meter {
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.meter output {
+  float: right;
+}
+.track {
+  margin-top: 9px;
+  height: 4px;
+  background: #123b33;
+}
+.track div {
+  height: 100%;
+  background: var(--signal);
+  box-shadow: 0 0 12px #00ffbbaa;
+}
+.boot [role="status"] {
+  height: 1.5em;
+  margin-top: 2dvh;
+  letter-spacing: 0.24em;
+  font-weight: bold;
+}
+.granted {
+  animation: access 0.68s both;
+  text-shadow: 0 0 14px #00ff88;
+}
+.skip {
+  position: absolute;
+  right: 4vw;
+  bottom: max(12px, 3dvh);
+  color: #92b7a4;
+  font-size: 13px;
+  padding: 10px;
+}
+.skip:hover,
+.skip:focus-visible {
+  color: var(--signal);
+}
+.skip:focus:not(:focus-visible) {
+  outline: none;
+}
+@keyframes boot-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dissolve {
+  to {
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ping {
+  0% {
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.08;
+  }
+}
+@keyframes identify {
+  0% {
+    opacity: 0;
+  }
+  50%,
+  67% {
+    opacity: 0.8;
+    transform: translateX(2px);
+    text-shadow:
+      -4px 0 #1aff89,
+      3px 0 #00c9ff;
+  }
+  56%,
+  74% {
+    transform: translateX(-2px);
+    text-shadow: 3px 0 #00ff91;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes access {
+  0%,
+  50% {
+    opacity: 0.2;
+  }
+  30%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.skip {
+  top: 3dvh;
+  bottom: auto;
+  right: 3vw;
+  color: #a0d6c5;
+}
+@media (max-aspect-ratio: 4/5) {
+  .radar {
+    width: 138vw;
+    top: 41%;
+  }
+  .console {
+    padding-bottom: 7dvh;
+  }
+}
+@media (max-height: 600px) {
+  .radar {
+    top: 43%;
+  }
+  .terminal,
+  .meter,
+  .boot [role="status"] {
+    margin-top: 1dvh;
+  }
+  .console {
+    padding-bottom: 2dvh;
+    background: linear-gradient(transparent 42%, #000909df 69%);
+  }
+}
+@media (max-height: 420px) {
+  .radar {
+    top: 33%;
+  }
+  .identity {
+    font-size: 22px;
+  }
+  .terminal {
+    line-height: 1.2;
+    height: 3.6em;
+  }
+  .track {
+    margin-top: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot,
+  .boot * {
+    animation: none !important;
+  }
+}

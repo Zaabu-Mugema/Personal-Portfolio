@@ -1,0 +1,387 @@
+import Roadmap, { BackToRoadmap } from "./Roadmap";
+import Skills from "./Skills";
+import World from "./World";
+import { Intro } from "./Intro";
+import { useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ArrowUpRight,
+  ArrowUp,
+  Pause,
+  Play,
+  Rotate3d,
+  Menu,
+  X,
+  Copy,
+  Check,
+} from "lucide-react";
+import "@fontsource-variable/space-grotesk";
+import "./site.css";
+import Profile, { restartPortraitScan } from "./Profile";
+import Gallery from "./Gallery";
+const email = "zaabudarin@gmail.com";
+const destinations = ["about", "skills", "projects", "contact"];
+function Studio() {
+  const input = useRef<HTMLInputElement>(null);
+  const [command, setCommand] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [message, setMessage] = useState("");
+  const [history, setHistory] = useState<string[]>([]);
+  const cursor = useRef(-1);
+  const activate = useCallback(() => {
+    setMode(1);
+    input.current?.focus();
+  }, []);
+  function run(raw: string) {
+    const name = raw.trim().toLowerCase();
+    setMode(1);
+    setCommand("");
+    cursor.current = -1;
+    if (name) setHistory((prev) => [name, ...prev].slice(0, 20));
+    if (destinations.includes(name) || name === "home" || name === "roadmap") {
+      if (name === "contact") {
+        const field = document.querySelector<HTMLInputElement>(
+          "#contact input[name=name]",
+        );
+        field?.focus({ preventScroll: true });
+        field?.scrollIntoView({ block: "center" });
+        return;
+      }
+      const section = document.getElementById(name)!;
+      if (name === "about") restartPortraitScan();
+      setMessage("");
+      input.current?.blur();
+      section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+      if (location.hash !== "#" + name) location.hash = name;
+      else section.scrollIntoView();
+      return;
+    }
+    if (name === "clear") {
+      setMessage("");
+    } else if (name === "help" || !name) {
+      setMessage(
+        "Choose a section below or type its name and press Enter. Also try roadmap, home or clear.",
+      );
+    } else {
+      setMessage("Unknown command. Type help for options.");
+    }
+    input.current?.focus();
+  }
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [mode, setMode] = useState(1);
+  const [motion, setMotion] = useState(
+    !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [fallback, setFallback] = useState(false);
+  const next = () => setMode((m) => (m + 1) % 4);
+  useEffect(() => {
+    let dispose: (() => void) | undefined,
+      alive = true;
+    if (fallback) return;
+    const canvas = ref.current!;
+    const lost = () => setFallback(true);
+    canvas.addEventListener("webglcontextlost", lost);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      import("./computer")
+        .then(({ mount }) => {
+          if (alive) dispose = mount(canvas, activate);
+        })
+        .catch(() => {
+          if (alive) setFallback(true);
+        });
+    });
+    observer.observe(canvas);
+    return () => {
+      alive = false;
+      canvas.removeEventListener("webglcontextlost", lost);
+      observer.disconnect();
+      dispose?.();
+    };
+  }, [activate, fallback]);
+  return (
+    <div className="workstation">
+      <div className="studio">
+        <div className="target" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+        {fallback ? (
+          <button
+            className="fallback"
+            onClick={activate}
+            aria-label="Focus terminal"
+          >
+            {["•‿•", ">_", "</>", "♥"][mode]}
+          </button>
+        ) : (
+          <canvas
+            tabIndex={0}
+            ref={ref}
+
+            role="button"
+            data-motion={motion}
+            data-mode={mode}
+            data-typing={focused}
+            data-command={command}
+            data-reply={
+              message.startsWith("Unknown")
+                ? "Unknown command"
+                : message
+                  ? "Choose a section"
+                  : "zk@portfolio"
+            }
+            aria-label="3D computer. Arrow keys rotate, Enter focuses the portfolio terminal."
+          />
+        )}
+        <div className="tools">
+          {!fallback && (
+            <>
+              <Rotate3d size={17} /> Drag to rotate <span>·</span>
+            </>
+          )}
+          <button onClick={next}>Change screen</button>
+          {!fallback && (
+            <button
+              className="pause"
+              aria-label={motion ? "Pause animation" : "Play animation"}
+              onClick={() => setMotion(!motion)}
+            >
+              {motion ? <Pause size={14} /> : <Play size={14} />}
+            </button>
+          )}
+        </div>
+      </div>
+      <form
+        className="prompt"
+        aria-label="Portfolio terminal"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(command);
+        }}
+      >
+        <div className="command-line">
+          <span aria-hidden="true">&gt;_</span>
+          <input
+            ref={input}
+            aria-label="Portfolio command"
+            aria-describedby="commands"
+            placeholder="Type a command…"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="go"
+            maxLength={32}
+            value={command}
+            onFocus={() => {
+              setMode(1);
+              setFocused(true);
+            }}
+            onBlur={() => setFocused(false)}
+            onChange={(e) => {
+              setCommand(e.target.value);
+              setMessage("");
+              cursor.current = -1;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setCommand("");
+                setMessage("");
+                e.currentTarget.blur();
+              }
+              if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                e.preventDefault();
+                cursor.current = Math.max(
+                  -1,
+                  Math.min(
+                    history.length - 1,
+                    cursor.current + (e.key === "ArrowUp" ? 1 : -1),
+                  ),
+                );
+                setCommand(history[cursor.current] ?? "");
+                setMessage("");
+              }
+            }}
+          />
+          <button type="submit" aria-label="Run command">
+            Enter ↵
+          </button>
+        </div>
+        <div id="commands">
+          {destinations.map((name) => (
+            <button type="button" key={name} onClick={() => run(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <div role="status">{message}</div>
+      </form>
+    </div>
+  );
+}
+function App() {
+  const [intro, showIntro] = useState(
+    () =>
+      (!location.hash || location.hash === "#home") &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const finishIntro = useCallback(() => showIntro(false), []);
+  const [scrolled, setScrolled] = useState(false);
+  const [open, toggle] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [active, setActive] = useState("home");
+  useEffect(() => {
+    const track = () => {
+      setScrolled(window.scrollY > 24);
+      const section = [
+        "contact",
+        "projects",
+        "skills",
+        "about",
+        "roadmap",
+      ].find(
+        (id) =>
+          document.getElementById(id)!.getBoundingClientRect().top <
+          innerHeight * 0.48,
+      );
+      setActive(section || "home");
+    };
+    track();
+    window.addEventListener("scroll", track);
+    return () => window.removeEventListener("scroll", track);
+  }, []);
+  return (
+    <>
+      {intro && <Intro done={finishIntro} />}
+      <header className={scrolled || open ? "glass" : ""}>
+        <div className="wrap bar">
+          <a href="#home" className="logo" onClick={() => toggle(false)}>
+            ZK<b>.</b>
+          </a>
+          <nav className={open ? "open" : ""}>
+            {["Home", "Roadmap", "About", "Skills", "Projects"].map((item) => (
+              <a
+                key={item}
+                href={"#" + item.toLowerCase()}
+                aria-current={
+                  item.toLowerCase() === active ? "location" : undefined
+                }
+                onClick={() => {
+                  toggle(false);
+                  if (item === "About") restartPortraitScan();
+                }}
+              >
+                {item}
+              </a>
+            ))}
+          </nav>
+          <a className="talk" href="#contact" onClick={() => toggle(false)}>
+            Let’s talk <ArrowUpRight size={17} />
+          </a>
+          <button
+            className="menu"
+            aria-label="Toggle navigation"
+            aria-expanded={open}
+            onClick={() => toggle(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+      </header>
+      <main>
+        <section id="home">
+          <div className="stars">
+            {Array.from({ length: 168 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  left: ((i * 79.73) % 100) + "%",
+                  top: ((i * i * 43.72) % 100) + "%",
+                  opacity: 0.15 + (i % 6) * 0.11,
+                }}
+              />
+            ))}
+          </div>
+          <World ready={!intro} />
+          <Roadmap />
+        </section>
+        <Profile />
+        <Skills />
+        <Gallery />
+        <section className="wrap block contact" id="contact">
+          <div className="section-nav">
+            <small>04 / Contact</small>
+            <BackToRoadmap from="contact" />
+          </div>
+          <div className="contact-details">
+            <h2>
+              Let&rsquo;s talk<b>.</b>
+            </h2>
+            <div className="contact-email">
+              <a href={"mailto:" + email}>{email}</a>
+              <button
+                aria-label="Copy email"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(email);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                  } catch {
+                    location.href = "mailto:" + email;
+                  }
+                }}
+              >
+                {copied ? <Check /> : <Copy />}
+              </button>
+            </div>
+            <form action={"https://formsubmit.co/" + email} method="post">
+              <label>
+                Name
+                <input required name="name" autoComplete="name" />
+              </label>
+              <label>
+                Email
+                <input
+                  required
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                />
+              </label>
+              <label>
+                Message
+                <textarea required name="message" rows={4} />
+              </label>
+              <button className="primary">
+                Send message <ArrowUpRight size={18} />
+              </button>
+            </form>
+          </div>
+          <div id="terminal" className="contact-terminal">
+            <Studio />
+          </div>
+        </section>
+      </main>
+      <footer className="wrap">
+        <button
+          onClick={() => {
+            window.scrollTo({ top: 0, behavior: "instant" });
+            history.replaceState(null, "", "#home");
+            showIntro(true);
+          }}
+        >
+          Replay intro
+        </button>
+        © {new Date().getFullYear()} Zaabu Kyabayinze
+        <a href="#home">
+          Back to top <ArrowUp size={17} />
+        </a>
+      </footer>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

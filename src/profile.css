@@ -1,0 +1,296 @@
+.profile {
+  padding-block: clamp(42px, 6vw, 82px);
+}
+.profile-heading,
+.profile-heading span,
+.badge figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.profile-heading {
+  justify-content: space-between;
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+.profile-heading span,
+.badge figcaption,
+.profile dt {
+  font:
+    12px/1.45 Consolas,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #94c6ae;
+}
+.profile-heading span:before {
+  content: "";
+  width: clamp(24px, 7vw, 110px);
+  height: 1px;
+  background: var(--line);
+}
+.profile-heading svg,
+.badge svg {
+  color: var(--accent);
+}
+.profile-layout {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: min(38%, 420px) minmax(0, 1fr);
+  gap: clamp(30px, 5vw, 76px);
+  align-items: center;
+}
+.profile-portrait {
+  --links-gap: 14px;
+  --links-height: 44px;
+  display: grid;
+  justify-items: center;
+  gap: var(--links-gap);
+}
+.badge {
+  margin: 0;
+  position: relative;
+  width: 100%;
+  padding: 10px 10px 0;
+  border: 1px solid #50ffab50;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #103528, #04100c 70%);
+  box-shadow: 0 0 70px #00ff8010;
+}
+@media (width > 760px) {
+  .profile-portrait {
+    --links-space: calc(var(--links-gap) + var(--links-height));
+    --badge-width: min(38cqi, 420px, (100svh - var(--links-space)) * 0.8 - 122px);
+    /* The 4:5 image sits inside 22px of horizontal trim and 60px of vertical trim and caption. */
+    --badge-height: calc((var(--badge-width) - 22px) * 1.25 + 60px);
+    position: sticky;
+    align-self: start;
+    top: calc((100svh + 83px - var(--badge-height) - var(--links-space)) / 2);
+  }
+  .badge {
+    width: var(--badge-width);
+  }
+}
+.portrait-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 4/5;
+  background: linear-gradient(#a0d3bf, #669f87 55%, #305445);
+}
+.portrait-frame img {
+  display: block;
+  object-position: 50% 8%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.portrait-frame:after,
+.viewfinder {
+  position: absolute;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+}
+.portrait-frame:after {
+  background: repeating-linear-gradient(transparent 0 3px, #011e1108 3px 4px);
+}
+.viewfinder {
+  inset: 13px;
+  --tick: linear-gradient(var(--accent) 0 0);
+  background:
+    var(--tick) top left,
+    var(--tick) top left,
+    var(--tick) top right,
+    var(--tick) top right,
+    var(--tick) bottom left,
+    var(--tick) bottom left,
+    var(--tick) bottom right,
+    var(--tick) bottom right;
+  background-size:
+    18px 2px,
+    2px 18px;
+  background-repeat: no-repeat;
+}
+.badge figcaption {
+  height: 48px;
+  color: var(--accent);
+}
+.barcode {
+  width: 32%;
+  height: 19px;
+  margin-left: auto;
+  background: repeating-linear-gradient(
+    90deg,
+    #7bfdb4 0 2px,
+    transparent 2px 5px,
+    #7bfdb4 5px 6px,
+    transparent 6px 9px,
+    #7bfdb4 9px 13px,
+    transparent 13px 15px
+  );
+  opacity: 0.6;
+}
+.profile h2 {
+  font-size: clamp(36px, 5vw, 72px);
+  line-height: 1.05;
+  margin: 0 0 24px;
+  letter-spacing: -0.065em;
+}
+.profile dl {
+  margin: 0 0 24px;
+  padding: 15px 0;
+  border-block: 1px solid var(--line);
+}
+.profile dl div {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: clamp(94px, 9vw, 135px) 1fr;
+  gap: 6px;
+}
+.profile dl div + div {
+  margin-top: 9px;
+}
+.profile dt {
+  color: var(--accent);
+}
+.profile dd {
+  margin: 0;
+  font-size: clamp(14px, 1.25vw, 18px);
+}
+.profile-info p {
+  max-width: 63ch;
+  font-size: clamp(16px, 1.25vw, 18px);
+}
+.profile-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: var(--badge-width, 305px);
+  gap: 8px;
+}
+.profile-links a {
+  min-height: var(--links-height);
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #50ffab59;
+  border-radius: 7px;
+  background: #071b13;
+  color: #ddf8eb;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 180ms, border-color 180ms, background 180ms, box-shadow 180ms;
+}
+.profile-links svg {
+  color: var(--accent);
+}
+.profile-links a:is(:hover, :focus-visible) {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: #0b3020;
+  box-shadow: 0 0 16px #32ff9470, inset 0 0 12px #32ff9426;
+}
+.profile-links a:is(:hover, :focus-visible) svg {
+  filter: drop-shadow(0 0 4px #50ffab99);
+}
+@media (max-width: 980px), (max-height: 590px) {
+  .profile-links {
+    gap: 5px;
+    max-width: 305px;
+  }
+  .profile-links a {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .profile-links svg {
+    width: 16px;
+  }
+}
+.profile-info > a {
+  margin-top: 24px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.profile-info a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 760px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .badge {
+    max-width: 305px;
+    width: 88%;
+  }
+  .profile-heading span:before {
+    display: none;
+  }
+  .profile-heading span,
+  .profile-heading small {
+    font-size: 11px;
+    letter-spacing: 0.055em;
+  }
+  .profile-heading span {
+    gap: 5px;
+  }
+  .profile h2 {
+    font-size: clamp(32px, 9.4vw, 50px);
+  }
+  .profile dl div {
+    grid-template-columns: 85px 1fr;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The scanner is the leading edge of the blur, so they move together. */
+  .profile.armed .scan-beam {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+  }
+  .scan-beam::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: #dbffeb;
+    box-shadow:
+      0 0 9px 3px #3bff9c99,
+      0 -13px 34px 8px #38ff9e33;
+  }
+  .profile.armed .revealed .scan-beam {
+    animation: sweep-id 2.2s linear forwards;
+  }
+  /* Hold the scan at the top until the roadmap fade has cleared. */
+  body:has(> .map-curtain) .profile.armed .revealed .scan-beam {
+    animation-play-state: paused;
+  }
+  .profile.armed .profile-info [data-reveal]:not(.revealed):not(:focus) {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  .profile-info .revealed {
+    transition:
+      opacity 0.62s,
+      transform 0.62s;
+  }
+  .profile-info p.revealed {
+    transition-delay: 0.13s;
+  }
+  .profile-info p + p.revealed {
+    transition-delay: 0.23s;
+  }
+  .profile-info a.revealed {
+    transition-delay: 0.32s;
+  }
+}
+@keyframes sweep-id {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+    visibility: hidden;
+  }
+}
