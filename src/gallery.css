@@ -46,8 +46,7 @@
 .work-grid {
   --size: min(74vw, clamp(290px, 32vw, 430px));
   --radius: calc(var(--size) * 1.23);
-  --spin: calc(var(--rotation) + var(--pull, 0deg));
-  --sweep: 0.76s cubic-bezier(0.24, 0.74, 0.24, 1);
+  --spin: var(--rotation, 0deg);
 }
 .orbital-scene {
   position: absolute;
@@ -86,7 +85,6 @@
 }
 .meridians {
   transform: rotateY(var(--spin));
-  transition: transform var(--sweep);
 }
 .meridians > i {
   border: 1px solid #50ffce59;
@@ -124,39 +122,31 @@
   min-width: 0;
   perspective: 1100px;
   --angle: calc(var(--longitude) + var(--spin));
-  --face: 0deg;
+  --face: calc(-36deg * sin(var(--angle)));
+  opacity: clamp(0, calc((cos(var(--angle)) + 0.04) * 3), 1);
+  filter: brightness(clamp(0.45, calc(0.34 + 0.72 * cos(var(--angle))), 1));
   /* Orbit the globe, then counter-rotate the front so the text stays readable. */
   transform: perspective(1050px) translateY(calc(var(--radius) * -0.21))
     translateZ(calc(-1 * var(--radius))) rotateX(-12deg) rotateY(var(--angle))
     translateZ(var(--radius)) rotateY(calc(-1 * var(--angle))) rotateX(12deg)
     rotateY(var(--face));
-  transition:
-    transform var(--sweep),
-    opacity 0.46s,
-    filter 0.46s;
 }
 .work-grid article[data-offset="0"] {
   z-index: 3;
 }
 .work-grid article:not([data-offset="0"]) {
   z-index: 1;
-  opacity: 0;
   pointer-events: none;
-  filter: brightness(0.63) saturate(0.82);
 }
 .work-grid article:is([data-offset="-1"], [data-offset="1"]) {
-  --face: -32deg;
-  opacity: 1;
   pointer-events: auto;
   cursor: pointer;
   z-index: 2;
 }
-.work-grid article[data-offset="-1"] {
-  --face: 32deg;
-}
-.work-grid[style*="--pull"] article,
-.work-grid[style*="--pull"] .meridians {
-  transition-duration: 0.09s;
+@media (max-width: 650px) {
+  .work-grid {
+    --radius: calc(var(--size) * 0.94);
+  }
 }
 .work-grid article:not([data-offset="0"]) .work-slab {
   pointer-events: none;
@@ -570,20 +560,6 @@ html:has(.project-page[open]) {
   }
 }
 
-@keyframes globe-drift {
-  from {
-    rotate: y 0deg;
-  }
-  to {
-    rotate: y -360deg;
-  }
-}
-.meridians {
-  animation: globe-drift 90s linear infinite paused;
-}
-.work-grid[data-rotating="true"] .meridians {
-  animation-play-state: running;
-}
 @media (max-width: 420px) {
   .carousel-controls {
     gap: 6px;

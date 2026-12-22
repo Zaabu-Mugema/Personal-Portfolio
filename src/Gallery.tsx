@@ -180,21 +180,65 @@ export default function Gallery() {
       motion.removeEventListener("change", respectMotion);
     };
   }, []);
-  useLayoutEffect(() => {
-    if (!rotating) return;
-    const timer = window.setTimeout(
-      () => setTurn((current) => current + 1),
-      7000,
-    );
-    return () => clearTimeout(timer);
-  }, [rotating, turn]);
-  const drag = useRef<{ x: number; y: number; id: number } | null>(null);
-  const dragged = useRef(false);
-  // Keep the rotation continuous when crossing the last/first project.
-  const active = ((turn % projects.length) + projects.length) % projects.length;
+  // The globe and cards share a fractional position. Only re-render when
+  // the closest project changes, not on every frame of the orbit.
   const degrees = 360 / projects.length;
+  const position = useRef(turn);
+  const nearest = useRef(turn);
+  const [destination, seek] = useState<number | null>(null);
+  const drag = useRef<{
+    x: number;
+    y: number;
+    id: number;
+    position: number;
+  } | null>(null);
+  const dragged = useRef(false);
+  const active = ((turn % projects.length) + projects.length) % projects.length;
+  function paint(value: number) {
+    position.current = value;
+    stage.current?.style.setProperty("--rotation", -value * degrees + "deg");
+    const front = Math.round(value);
+    if (front !== nearest.current) {
+      nearest.current = front;
+      setTurn(front);
+    }
+  }
+  useLayoutEffect(() => {
+    paint(position.current);
+    if (destination === null && !rotating) return;
+    if (
+      destination !== null &&
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      paint(destination);
+      seek(null);
+      return;
+    }
+    const start = position.current;
+    let frame = 0,
+      last = performance.now(),
+      elapsed = 0;
+    function tick(now: number) {
+      const dt = Math.min(80, Math.max(0, now - last));
+      last = now;
+      if (destination === null) {
+        paint(position.current + (dt * projects.length) / 90_000);
+      } else {
+        elapsed += dt;
+        const t = Math.min(1, elapsed / 650);
+        paint(start + (destination - start) * (1 - (1 - t) ** 3));
+        if (t === 1) {
+          seek(null);
+          return;
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [rotating, destination]);
   function step(delta: number) {
-    setTurn((current) => current + delta);
+    seek((current) => (current ?? nearest.current) + delta);
   }
   function distanceTo(i: number) {
     const gap = (i - active + projects.length) % projects.length;
@@ -243,10 +287,8 @@ export default function Gallery() {
     if (Math.abs(dx) > 8) {
       dragged.current = true;
       e.currentTarget.setPointerCapture(e.pointerId);
-      e.currentTarget.style.setProperty(
-        "--pull",
-        Math.max(-48, Math.min(48, dx * 0.22)) + "deg",
-      );
+      seek(null);
+      paint(start.position - Math.max(-0.8, Math.min(0.8, dx * 0.004)));
     }
   }
   function endDrag(e: PointerEvent<HTMLDivElement>) {
@@ -254,12 +296,12 @@ export default function Gallery() {
     const start = drag.current;
     if (start && start.id !== e.pointerId) return;
     drag.current = null;
-    e.currentTarget.style.removeProperty("--pull");
+
     if (!start || e.type === "pointercancel") return;
     const dx = start.x - e.clientX;
     if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(start.y - e.clientY)) {
       dragged.current = true;
-      step(Math.sign(dx));
+      seek(Math.round(start.position) + Math.sign(dx));
     }
   }
   const dialog = useRef<HTMLDialogElement>(null);
@@ -343,7 +385,6 @@ export default function Gallery() {
           data-rotating={rotating}
           style={
             {
-              "--rotation": -turn * degrees + "deg",
               "--glow": projects[active].tint,
             } as CSSProperties
           }
@@ -353,7 +394,12 @@ export default function Gallery() {
             if (!e.isPrimary || e.button !== 0) return;
             setTouching(true);
             dragged.current = false;
-            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+            drag.current = {
+              id: e.pointerId,
+              x: e.clientX,
+              y: e.clientY,
+              position: position.current,
+            };
           }}
           onPointerMove={trackDrag}
           onPointerUp={endDrag}
@@ -409,7 +455,7 @@ export default function Gallery() {
                 data-offset={offset}
                 aria-hidden={offset !== 0}
                 onClick={() => {
-                  if (offset) step(offset);
+                  if (offset) seek(turn + offset);
                 }}
                 style={
                   {
@@ -485,7 +531,7 @@ export default function Gallery() {
                 key={p.slug}
                 aria-label={"Show " + p.title}
                 aria-current={active === i ? "true" : undefined}
-                onClick={() => step(distanceTo(i))}
+                onClick={() => seek(turn + distanceTo(i))}
               />
             ))}
           </div>
