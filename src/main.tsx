@@ -1,4 +1,3 @@
-import { github, newTab } from "./profileLinks";
 import Roadmap, { BackToRoadmap } from "./Roadmap";
 import Skills from "./Skills";
 import World from "./World";
@@ -20,65 +19,8 @@ import {
 import "@fontsource-variable/space-grotesk";
 import "./site.css";
 import Profile, { restartPortraitScan } from "./Profile";
-import sentinel from "../sentinel.png";
-import nasa from "../NasaPj.png";
-import bot from "../l'oreal.png";
-import water from "../charity water.png";
-import intel from "../intel.png";
-import routine from "../RTB.png";
-
+import Gallery from "./Gallery";
 const email = "zaabudarin@gmail.com";
-function projectLinks(repo: string) {
-  return [
-    `https://zaabu-kyabayinze.github.io/${repo}/`,
-    `https://github.com/Zaabu-Kyabayinze/${repo}`,
-  ] as const;
-}
-const projects = [
-  [
-    "Sentinel",
-    sentinel,
-    "React · FastAPI · PostgreSQL",
-    "Investigate Windows security alerts, group repeated failures and save case notes. The interactive replay uses sample data.",
-    "https://zaabu-mugema.github.io/AI-Powerred-SOC-dashboard/",
-    github + "/AI-Powerred-SOC-dashboard",
-  ],
-  [
-    "NASA Explorer",
-    nasa,
-    "JavaScript · NASA API",
-    "Pick a date range and explore NASA’s Astronomy Picture of the Day archive as a gallery.",
-    ...projectLinks("Nasa-Project"),
-  ],
-  [
-    "L’Oréal Chatbot",
-    bot,
-    "JavaScript · Web Speech API",
-    "Ask a beauty advisor about skincare and makeup by voice and get personalized recommendations.",
-    ...projectLinks("L-oreal-Chatbot"),
-  ],
-  [
-    "charity: water",
-    water,
-    "Web game · JavaScript",
-    "A browser game about access to clean water, built during the Global Career Accelerator program.",
-    ...projectLinks("Charity-Water-Game"),
-  ],
-  [
-    "Sustainable Intel",
-    intel,
-    "HTML · CSS",
-    "Explore the milestones in Intel’s sustainability efforts through a visual timeline.",
-    ...projectLinks("intel-project-2"),
-  ],
-  [
-    "L’Oréal Routine Builder",
-    routine,
-    "JavaScript · CSS",
-    "Choose a skin type and concerns to build a step-by-step routine from cleanser to moisturizer.",
-    ...projectLinks("09-prj-loreal-routine-builder"),
-  ],
-];
 const destinations = ["about", "skills", "projects", "contact"];
 function Studio() {
   const input = useRef<HTMLInputElement>(null);
@@ -369,39 +311,7 @@ function App() {
         </section>
         <Profile />
         <Skills />
-        <section id="projects" className="wrap block">
-          <div className="section-nav">
-            <small>03 / Projects</small>
-            <BackToRoadmap from="projects" />
-          </div>
-          <h2>
-            Selected work<b>.</b>
-          </h2>
-          <div className="grid">
-            {projects.map(([title, image, stack, description, url, source]) => (
-              <article key={title}>
-                <a href={url} {...newTab}>
-                  <div className="shot">
-                    <img src={image} loading="lazy" alt="" />
-                  </div>
-                  <h3>
-                    {title} <ArrowUpRight />
-                  </h3>
-                </a>
-                <small>{stack}</small>
-                <p>{description}</p>
-                <a
-                  className="source"
-                  {...newTab}
-                  href={source}
-                  aria-label={`View source for ${title}`}
-                >
-                  View source <ArrowUpRight size={16} />
-                </a>
-              </article>
-            ))}
-          </div>
-        </section>
+        <Gallery />
         <section className="wrap block contact" id="contact">
           <div className="section-nav">
             <small>04 / Contact</small>
