@@ -133,7 +133,6 @@
   --y: calc(var(--radius) * (sin(12deg) * cos(var(--angle)) - 0.21));
   --z: calc(var(--radius) * (cos(12deg) * cos(var(--angle)) - 1));
   --face: calc(-36deg * sin(var(--angle)));
-  --limit: max(0px, calc(45cqw - var(--size) * 0.55));
   z-index: 1;
 }
 .orbit-slot:is([data-offset="-1"], [data-offset="1"]) {
@@ -144,6 +143,21 @@
 }
 .orbit-slot[data-raised="true"] {
   z-index: 5;
+}
+.orbit-slot[data-returning="true"] {
+  z-index: 4;
+}
+.orbit-slot[data-returning="true"] article {
+  pointer-events: none;
+}
+/* Bridge the gap so visitors can move from the original spot to the centered links. */
+.orbit-slot[data-raised="true"]:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 7% min(0px, calc(-1 * var(--x) + var(--size) / 2)) 7%
+    min(0px, calc(var(--x) + var(--size) / 2));
+  pointer-events: auto;
 }
 /* Keep the original hit area while the card moves inward from the edge. */
 .orbit-slot[data-raised="true"]:before {
@@ -159,15 +173,16 @@
   min-width: 0;
   perspective: 1100px;
   --rest: calc(1 - var(--project-lift));
-  --front-x: clamp(calc(-1 * var(--limit)), var(--x), var(--limit));
   transform: perspective(1050px)
     translate3d(
-      calc(var(--x) * var(--rest) + var(--front-x) * var(--project-lift)),
+      calc(var(--x) * var(--rest)),
       calc(var(--y) * var(--rest) - 6px * var(--project-lift)),
-      calc(var(--z) * var(--rest) + 42px * var(--project-lift))
+      calc(var(--z) * var(--rest) + 144px * var(--project-lift))
     )
     rotateY(calc(var(--face) * var(--rest)));
-  transition: --project-lift 0.32s cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition:
+    --project-lift var(--lift-time) cubic-bezier(0.22, 0.68, 0.24, 1),
+    filter 0.25s;
   opacity: clamp(0, calc((cos(var(--angle)) + 0.04) * 3), 1);
   filter: brightness(clamp(0.45, calc(0.34 + 0.72 * cos(var(--angle))), 1));
 }
@@ -479,7 +494,9 @@
   text-underline-offset: 4px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .work-open:not(:hover, :focus-visible) .explore {
+  .orbit-slot[data-raised="false"]
+    .work-open:not(:hover, :focus-visible)
+    .explore {
     opacity: 0;
     transform: translate(-50%, 14px);
   }

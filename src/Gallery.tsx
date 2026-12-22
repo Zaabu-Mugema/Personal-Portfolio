@@ -138,6 +138,8 @@ function fromHash() {
   return projects.find((p) => location.hash === "#project/" + p.slug);
 }
 
+const liftMs = 480;
+
 export default function Gallery() {
   const [selected, select] = useState(fromHash);
   const [turn, setTurn] = useState(() =>
@@ -151,11 +153,23 @@ export default function Gallery() {
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [hovered, setHovered] = useState<string | null>(null);
+  const [returning, setReturning] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (!returning) return;
+    const timer = window.setTimeout(() => setReturning(null), liftMs);
+    return () => window.clearTimeout(timer);
+  }, [returning]);
   const [focused, setFocused] = useState(false);
   const [touching, setTouching] = useState(false);
   const [visible, setVisible] = useState(false);
   const rotating =
-    visible && !paused && !hovered && !focused && !touching && !selected;
+    visible &&
+    !paused &&
+    !hovered &&
+    !returning &&
+    !focused &&
+    !touching &&
+    !selected;
   useLayoutEffect(() => {
     const el = stage.current!;
     let inView = false;
@@ -386,6 +400,7 @@ export default function Gallery() {
           style={
             {
               "--glow": projects[active].tint,
+              "--lift-time": liftMs + "ms",
             } as CSSProperties
           }
           ref={stage}
@@ -455,6 +470,7 @@ export default function Gallery() {
               <div
                 className="orbit-slot"
                 data-raised={raised}
+                data-returning={returning === p.slug && !raised}
                 key={p.slug}
                 data-offset={offset}
                 aria-hidden={!interactive}
@@ -473,6 +489,11 @@ export default function Gallery() {
                 }}
 
                 onPointerLeave={(e) => {
+                  if (
+                    raised &&
+                    !matchMedia("(prefers-reduced-motion: reduce)").matches
+                  )
+                    setReturning(p.slug);
                   setHovered((current) =>
                     current === p.slug ? null : current,
                   );
