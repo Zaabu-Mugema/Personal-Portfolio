@@ -16,6 +16,7 @@ import {
 import { github, newTab } from "./profileLinks";
 import { BackToRoadmap } from "./Roadmap";
 import "./gallery.css";
+import { SentinelFeature, SentinelStudy } from "./Sentinel";
 import sentinel from "../sentinel.png";
 import nasa from "../NasaPj.png";
 import bot from "../l'oreal.png";
@@ -29,18 +30,18 @@ function projectLinks(repo: string) {
     source: `https://github.com/Zaabu-Kyabayinze/${repo}`,
   };
 }
+const featured = {
+  title: "Sentinel",
+  image: sentinel,
+  slug: "sentinel",
+  tint: "#50ffab",
+  stack: "React · Python · FastAPI · Wazuh · PostgreSQL",
+  description:
+    "Investigate Windows security alerts, group repeated failures and save case notes. The interactive replay uses sample data.",
+  url: "https://zaabu-mugema.github.io/AI-Powerred-SOC-dashboard/",
+  source: github + "/AI-Powerred-SOC-dashboard",
+} as const;
 const projects = [
-  {
-    title: "Sentinel",
-    image: sentinel,
-    slug: "sentinel",
-    tint: "#50ffab",
-    stack: "React · FastAPI · PostgreSQL",
-    description:
-      "Investigate Windows security alerts, group repeated failures and save case notes. The interactive replay uses sample data.",
-    url: "https://zaabu-mugema.github.io/AI-Powerred-SOC-dashboard/",
-    source: github + "/AI-Powerred-SOC-dashboard",
-  },
   {
     title: "NASA Explorer",
     image: nasa,
@@ -92,7 +93,7 @@ const projects = [
     ...projectLinks("09-prj-loreal-routine-builder"),
   },
 ] as const;
-type Project = (typeof projects)[number];
+type Project = (typeof projects)[number] | typeof featured;
 
 function Tags({ stack }: { stack: string }) {
   return (
@@ -135,7 +136,9 @@ function tilt(e: PointerEvent<HTMLElement>) {
 }
 
 function fromHash() {
-  return projects.find((p) => location.hash === "#project/" + p.slug);
+  return [featured, ...projects].find(
+    (p) => location.hash === "#project/" + p.slug,
+  );
 }
 
 const liftMs = 480;
@@ -353,6 +356,17 @@ export default function Gallery() {
     };
   }, [selected]);
 
+  function openProject(
+    e: React.MouseEvent<HTMLAnchorElement>,
+    project: Project,
+  ) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    origin.current = e.currentTarget;
+    history.pushState({ gallery: true }, "", e.currentTarget.hash);
+    select(project);
+  }
+
   function back() {
     if (history.state?.gallery) {
       history.back();
@@ -373,8 +387,15 @@ export default function Gallery() {
         <small>03 / Projects</small>
         <BackToRoadmap from="projects" />
       </div>
-      <h2>
-        Selected work<b>.</b>
+      <SentinelFeature
+        open={(e) => openProject(e, featured)}
+        hidden={!!selected}
+      >
+        <Tags stack={featured.stack} />
+        <Links project={featured} />
+      </SentinelFeature>
+      <h2 className="more-work">
+        More projects<b>.</b>
       </h2>
       <div
         className="carousel"
@@ -518,18 +539,7 @@ export default function Gallery() {
                         className="work-open"
                         href={"#project/" + p.slug}
                         aria-label={"Explore project " + p.title}
-                        onClick={(e) => {
-                          if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)
-                            return;
-                          e.preventDefault();
-                          origin.current = e.currentTarget;
-                          history.pushState(
-                            { gallery: true },
-                            "",
-                            e.currentTarget.hash,
-                          );
-                          select(p);
-                        }}
+                        onClick={(e) => openProject(e, p)}
                       >
                         <div className="work-art">
                           <div className="work-window">
@@ -604,7 +614,11 @@ export default function Gallery() {
             </button>
             <div className="work-overview">
               <div>
-                <small>Project / 0{projects.indexOf(selected) + 1}</small>
+                <small>
+                  {selected.slug === "sentinel"
+                    ? "Featured project / Case study"
+                    : "Project / 0" + (projects.indexOf(selected) + 1)}
+                </small>
                 <h2 id="work-title">
                   {selected.title}
                   <b>.</b>
@@ -616,7 +630,11 @@ export default function Gallery() {
                 <Links project={selected} />
               </div>
             </div>
-            <img src={selected.image} alt={selected.title + " interface"} />
+            {selected.slug === "sentinel" ? (
+              <SentinelStudy screenshot={selected.image} />
+            ) : (
+              <img src={selected.image} alt={selected.title + " interface"} />
+            )}
           </div>
         )}
       </dialog>
