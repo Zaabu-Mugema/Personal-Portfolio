@@ -50,6 +50,15 @@
   box-shadow: 0 0 70px #00ff8010;
   justify-self: center;
 }
+@media (min-width: 761px) {
+  .profile-layout .badge {
+    position: sticky;
+    align-self: start;
+    top: clamp(104px, 18svh, 190px);
+    /* Leave room for the fixed navigation and badge caption on short screens. */
+    max-width: clamp(145px, 80svh - 132px, 365px);
+  }
+}
 .portrait-frame {
   position: relative;
   isolation: isolate;
