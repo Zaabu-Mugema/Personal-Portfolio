@@ -1,5 +1,5 @@
 import { FaLinkedin } from "react-icons/fa";
-import { github, linkedin, resume } from "./profileLinks";
+import { github, linkedin, newTab, resume } from "./profileLinks";
 import { useState, useEffect, type MouseEvent } from "react";
 import { SiGithub } from "react-icons/si";
 import { Pause, Play, Map as MapIcon } from "lucide-react";
@@ -265,10 +265,8 @@ async function visit(event: MouseEvent<HTMLAnchorElement>) {
         `#roadmap .landmark[href="#${source}"]`,
       )
     : link;
-  const target = href.startsWith("#")
-    ? document.getElementById(href.slice(1))
-    : null;
-  if (!landmark?.animate || (href.startsWith("#") && !target)) return;
+  const target = document.getElementById(href.slice(1));
+  if (!landmark?.animate || !target) return;
   event.preventDefault();
   if (document.querySelector(".map-curtain")) return;
   const curtain = document.createElement("div");
@@ -283,10 +281,6 @@ async function visit(event: MouseEvent<HTMLAnchorElement>) {
       duration: reverse ? 210 : 290,
       fill: "both",
     }).finished;
-    if (!target) {
-      location.assign(href);
-      return;
-    }
     if (location.hash !== href) history.pushState(null, "", href);
     target.tabIndex = -1;
     const focus = reverse ? landmark : target;
@@ -444,7 +438,7 @@ export default function Roadmap() {
             href={href}
             key={name}
             className="landmark"
-            onClick={visit}
+            {...(href.startsWith("#") ? { onClick: visit } : newTab)}
             style={{ left: (x / W) * 100 + "%", top: (y / H) * 100 + "%" }}
             onMouseEnter={() => setActive(i)}
             onMouseLeave={() => setActive(-1)}

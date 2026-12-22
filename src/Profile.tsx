@@ -1,4 +1,4 @@
-import { github, linkedin, resume } from "./profileLinks";
+import { github, linkedin, newTab, resume } from "./profileLinks";
 import { BackToRoadmap } from "./Roadmap";
 import { useLayoutEffect, useRef } from "react";
 import {
@@ -97,13 +97,13 @@ export default function Profile() {
               </div>
             </dl>
             <div className="profile-links">
-              <a href={github}>
+              <a href={github} {...newTab}>
                 GitHub <ArrowUpRight size={15} />
               </a>
-              <a href={linkedin}>
+              <a href={linkedin} {...newTab}>
                 LinkedIn <ArrowUpRight size={15} />
               </a>
-              <a href={resume}>
+              <a href={resume} {...newTab}>
                 Résumé <ArrowUpRight size={15} />
               </a>
             </div>
