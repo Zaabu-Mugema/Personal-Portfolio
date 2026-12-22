@@ -28,7 +28,12 @@ import intel from "../intel.png";
 import routine from "../RTB.png";
 
 const email = "zaabudarin@gmail.com";
-const demos = "https://zaabu-kyabayinze.github.io/";
+function projectLinks(repo: string) {
+  return [
+    `https://zaabu-kyabayinze.github.io/${repo}/`,
+    `https://github.com/Zaabu-Kyabayinze/${repo}`,
+  ] as const;
+}
 const projects = [
   [
     "Sentinel",
@@ -36,41 +41,42 @@ const projects = [
     "React · FastAPI · PostgreSQL",
     "Investigate Windows security alerts, group repeated failures and save case notes. The interactive replay uses sample data.",
     "https://zaabu-mugema.github.io/AI-Powerred-SOC-dashboard/",
+    github + "/AI-Powerred-SOC-dashboard",
   ],
   [
     "NASA Explorer",
     nasa,
     "JavaScript · NASA API",
     "Pick a date range and explore NASA’s Astronomy Picture of the Day archive as a gallery.",
-    demos + "Nasa-Project/",
+    ...projectLinks("Nasa-Project"),
   ],
   [
     "L’Oréal Chatbot",
     bot,
     "JavaScript · Web Speech API",
     "Ask a beauty advisor about skincare and makeup by voice and get personalized recommendations.",
-    demos + "L-oreal-Chatbot/",
+    ...projectLinks("L-oreal-Chatbot"),
   ],
   [
     "charity: water",
     water,
     "Web game · JavaScript",
     "A browser game about access to clean water, built during the Global Career Accelerator program.",
-    demos + "Charity-Water-Game/",
+    ...projectLinks("Charity-Water-Game"),
   ],
   [
     "Sustainable Intel",
     intel,
     "HTML · CSS",
     "Explore the milestones in Intel’s sustainability efforts through a visual timeline.",
-    demos + "intel-project-2/",
+    ...projectLinks("intel-project-2"),
   ],
   [
     "L’Oréal Routine Builder",
     routine,
     "JavaScript · CSS",
     "Choose a skin type and concerns to build a step-by-step routine from cleanser to moisturizer.",
-    demos + "09-prj-loreal-routine-builder/",
+    ...projectLinks("09-prj-loreal-routine-builder"),
   ],
 ];
 const destinations = ["about", "skills", "projects", "contact"];
@@ -372,7 +378,7 @@ function App() {
             Selected work<b>.</b>
           </h2>
           <div className="grid">
-            {projects.map(([title, image, stack, description, url], i) => (
+            {projects.map(([title, image, stack, description, url, source]) => (
               <article key={title}>
                 <a href={url} {...newTab}>
                   <div className="shot">
@@ -384,15 +390,14 @@ function App() {
                 </a>
                 <small>{stack}</small>
                 <p>{description}</p>
-                {i === 0 && (
-                  <a
-                    className="source"
-                    {...newTab}
-                    href={github + "/AI-Powerred-SOC-dashboard"}
-                  >
-                    View source <ArrowUpRight size={16} />
-                  </a>
-                )}
+                <a
+                  className="source"
+                  {...newTab}
+                  href={source}
+                  aria-label={`View source for ${title}`}
+                >
+                  View source <ArrowUpRight size={16} />
+                </a>
               </article>
             ))}
           </div>
