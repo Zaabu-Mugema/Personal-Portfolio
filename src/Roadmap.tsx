@@ -70,7 +70,7 @@ function Landmark({ id }: { id: string }) {
           <Rack x={0} y={4} h={53} />
         </>
       );
-    case "Terminal":
+    case "Contact me":
       return (
         <>
           <Block w={46} h={9} y={-5} />
@@ -151,31 +151,6 @@ function Landmark({ id }: { id: string }) {
           </g>
         </>
       );
-    case "Contact":
-      return (
-        <>
-          <Block w={24} h={18} y={-9} />
-          <path d="M0 -22V-63" stroke="#5a897d" strokeWidth="10" />
-          <g transform="translate(0 -64) rotate(-32)">
-            <path d="M-38 0Q0 64 38 0" fill="url(#steel)" stroke="#668f89" />
-            <ellipse
-              rx="38"
-              ry="12"
-              fill="#0d2c26"
-              stroke={mint}
-              strokeWidth="2"
-            />
-            <path d="M0 4V-21" stroke="#b9fbe2" strokeWidth="4" />
-            <circle cy="-22" r="5" fill={mint} className="lit-edge" />
-            <path
-              d="M-14 -32Q0 -44 14 -32M-24 -42Q0 -62 24 -42"
-              fill="none"
-              stroke={mint}
-              strokeWidth="3"
-            />
-          </g>
-        </>
-      );
     case "Résumé":
       return (
         <>
@@ -249,22 +224,21 @@ function Landmark({ id }: { id: string }) {
 const places = [
   ["About me", "#about", 270, 201],
   ["Projects", "#projects", 600, 143],
-  ["Contact", "#contact", 930, 201],
-  ["Terminal", "#terminal", 107, 354],
+  ["Contact me", "#contact", 930, 201],
+  ["Skills", "#skills", 107, 354],
   [
     "Résumé",
     "https://drive.google.com/file/d/1q4SPJzX0WpTxWO1SlP4lkMTArIyJ71e2/view",
     1093,
     354,
   ],
-  ["Skills", "#skills", 270, 524],
   [
     "Sentinel",
     "https://zaabu-mugema.github.io/AI-Powerred-SOC-dashboard/",
-    600,
-    578,
+    338,
+    555,
   ],
-  ["GitHub", "https://github.com/Zaabu-Mugema", 930, 524],
+  ["GitHub", "https://github.com/Zaabu-Mugema", 862, 555],
 ] as const;
 
 function animateMap(link: HTMLAnchorElement, reverse: boolean) {
@@ -302,10 +276,7 @@ async function visit(event: MouseEvent<HTMLAnchorElement>) {
   const link = event.currentTarget,
     href = link.getAttribute("href")!;
   const reverse = href === "#roadmap";
-  const source =
-    link.dataset.from === "contact" && location.hash === "#terminal"
-      ? "terminal"
-      : link.dataset.from;
+  const source = link.dataset.from;
   const landmark = reverse
     ? document.querySelector<HTMLAnchorElement>(
         `#roadmap .landmark[href="#${source}"]`,
@@ -356,7 +327,7 @@ async function visit(event: MouseEvent<HTMLAnchorElement>) {
 export function BackToRoadmap({
   from,
 }: {
-  from: "about" | "terminal" | "skills" | "projects" | "contact";
+  from: "about" | "skills" | "projects" | "contact";
 }) {
   return (
     <a href="#roadmap" data-from={from} className="back-map" onClick={visit}>
@@ -392,7 +363,7 @@ export default function Roadmap() {
     return {
       name,
       href,
-      x: mobile ? (i % 2 ? 392 : 128) : x,
+      x: mobile ? (i === places.length - 1 ? 260 : i % 2 ? 392 : 128) : x,
       y: mobile ? 149 + row * 201 + (row > 1 ? 105 : 0) : y,
     };
   });
@@ -401,15 +372,13 @@ export default function Roadmap() {
   function route(x: number, y: number, i: number) {
     const sign = x < cx ? -1 : 1;
     if (mobile) {
+      if (x === cx) return `M${cx} ${cy}V${y}`;
       const middle = y + (y < cy ? 54 : -54);
-      const dx = sign * (i < 2 || i > 5 ? 22 : 48);
+      const dx = sign * (i < 2 ? 22 : 48);
       return `M${cx} ${cy}l${dx} ${Math.sign(y - cy) * 20}V${middle}L${x} ${y}`;
     }
-    if (i === 1 || i === 6) {
-      const a = i === 1 ? -1 : 1;
-      return `M600 337l${a * 137} ${a * 69}l${-a * 67} ${a * 34}L600 ${y - a * 38}V${y}`;
-    }
-    if (i === 3 || i === 4)
+    if (x === cx) return `M600 337l-137 -69l67 -34L600 ${y + 38}V${y}`;
+    if (y === 354)
       return `M600 337l${sign * 197} -99l${sign * 224} 112l${sign * 36} -18L${x} ${y}`;
     return `M600 337l${sign * 231} ${y < cy ? -116 : 116}l${sign * 29} ${y < cy ? 15 : -15}L${x} ${y}`;
   }
