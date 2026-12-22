@@ -109,15 +109,32 @@ export default function Profile() {
             </div>
           </div>
           <p data-reveal="">
-            I like building interfaces that help people make sense of data. In
-            Sentinel, I grouped repeated Windows security alerts so an analyst
-            can trace failed sign-ins and record what they find.
+            I'm Zaabu Kyabayinze, a Computer Science student at Rowan University
+            with a passion for software engineering, cybersecurity, and emerging
+            technologies.
           </p>
           <p data-reveal="">
-            I took a more visual approach with NASA Space Explorer, turning
-            daily astronomy photos into a gallery you can browse by date. I’m
-            especially interested in accessible interfaces and the software
-            architecture behind them.
+            I enjoy turning ideas into functional, engaging digital experiences
+            and exploring how technology can solve real-world problems. My
+            experience spans front-end and full-stack development, artificial
+            intelligence integration, API development, and cybersecurity.
+          </p>
+          <p data-reveal="">
+            Through projects like Sentinel, an AI-powered SOC Analyst Dashboard,
+            I've explored the intersection of software development and
+            cybersecurity by building applications that combine security
+            monitoring, intelligent analysis, and practical problem-solving.
+          </p>
+          <p data-reveal="">
+            I'm continuously expanding my technical skills, experimenting with
+            new technologies, and challenging myself to build solutions that are
+            not only innovative but meaningful.
+          </p>
+          <p data-reveal="">
+            I believe great technology comes from curiosity, creativity, and the
+            willingness to keep learning. My goal is to grow into a well-rounded
+            software engineer and cybersecurity professional, contributing to
+            technology that makes a difference.
           </p>
           <a href="#projects" data-reveal="">
             Explore my projects <ArrowDownRight size={18} />
