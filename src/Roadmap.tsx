@@ -1,4 +1,5 @@
-import { github, resume } from "./profileLinks";
+import { FaLinkedin } from "react-icons/fa";
+import { github, linkedin, resume } from "./profileLinks";
 import { useState, useEffect, type MouseEvent } from "react";
 import { SiGithub } from "react-icons/si";
 import { Pause, Play, Map as MapIcon } from "lucide-react";
@@ -173,6 +174,32 @@ function Landmark({ id }: { id: string }) {
           </g>
         </>
       );
+    case "LinkedIn":
+      return (
+        <>
+          <Block w={36} h={13} y={-9} />
+          <g transform="translate(0 -60) skewY(-10)">
+            <rect
+              x="-37"
+              y="-38"
+              width="74"
+              height="76"
+              rx="9"
+              fill="url(#steel)"
+            />
+            <rect
+              x="-32"
+              y="-37"
+              width="71"
+              height="72"
+              rx="8"
+              fill="#091614"
+              stroke={mint}
+            />
+            <FaLinkedin x="-25" y="-30" size={57} color="#bcffe5" />
+          </g>
+        </>
+      );
     case "GitHub":
       return (
         <>
@@ -194,6 +221,7 @@ const places = [
   ["GitHub", github, 1065, 370],
   ["Projects", "#projects", 310, 545],
   ["Contact me", "#contact", 890, 545],
+  ["LinkedIn", linkedin, 600, 583],
 ] as const;
 
 function animateMap(link: HTMLAnchorElement, reverse: boolean) {
@@ -314,12 +342,16 @@ export default function Roadmap() {
   const W = mobile ? 520 : 1200,
     H = mobile ? 950 : 660;
   const cx = W / 2,
-    cy = H / 2;
+    cy = mobile ? 408 : H / 2;
   const nodes = places.map(([name, href, desktopX, desktopY], i) => {
+    if (desktopX === 600) {
+      const y = mobile ? 863 : desktopY;
+      return { name, href, x: cx, y, path: `M${cx} ${cy}V${y}` };
+    }
     const dx = i % 2 ? 1 : -1;
     const dy = Math.floor(i / 2) - 1;
     const x = mobile ? cx + dx * (dy ? 132 : 155) : desktopX;
-    const y = mobile ? cy + dy * 285 + 38 : desktopY;
+    const y = mobile ? [183, 442, 683][Math.floor(i / 2)] : desktopY;
     const path =
       dy === 0
         ? `M${cx} ${cy}L${(cx + x) / 2} ${cy + 40}L${x} ${y}`
