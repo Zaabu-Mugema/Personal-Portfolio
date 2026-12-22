@@ -1,4 +1,6 @@
+import { github, resume } from "./profileLinks";
 import { useState, useEffect, type MouseEvent } from "react";
+import { SiGithub } from "react-icons/si";
 import { Pause, Play, Map as MapIcon } from "lucide-react";
 import "./roadmap.css";
 
@@ -150,15 +152,50 @@ function Landmark({ id }: { id: string }) {
           </g>
         </>
       );
+    case "Résumé":
+      return (
+        <>
+          <Block w={40} y={-7} />
+          <g transform="translate(-27 -86) skewY(-18)">
+            <path
+              d="M0 0H41L56 15V75H0Z"
+              fill="#bcebdc"
+              stroke="#395c57"
+              strokeWidth="3"
+            />
+            <path d="M41 0V15H56" fill="#557c6d" />
+            <circle cx="14" cy="17" r="6" fill="#175445" />
+            <path
+              d="M9 31H46M9 40H38M9 49H46M9 58H30"
+              stroke="#24765b"
+              strokeWidth="4"
+            />
+          </g>
+        </>
+      );
+    case "GitHub":
+      return (
+        <>
+          <Block w={31} h={14} y={-8} />
+          <g transform="translate(0 -61) skewY(10)">
+            <circle r="40" fill="#091614" stroke="#445e5a" strokeWidth="6" />
+            <circle r="36" stroke={mint} fill="none" />
+            <SiGithub x="-26" y="-26" size={52} color="#bcffe5" />
+          </g>
+        </>
+      );
   }
 }
 
 const places = [
-  ["About me", "#about"],
-  ["Skills", "#skills"],
-  ["Projects", "#projects"],
-  ["Contact me", "#contact"],
+  ["About me", "#about", 310, 194],
+  ["Skills", "#skills", 890, 194],
+  ["Résumé", resume, 135, 370],
+  ["GitHub", github, 1065, 370],
+  ["Projects", "#projects", 310, 545],
+  ["Contact me", "#contact", 890, 545],
 ] as const;
+
 function animateMap(link: HTMLAnchorElement, reverse: boolean) {
   const stage = link.parentElement!;
   const rect = link.getBoundingClientRect(),
@@ -200,8 +237,10 @@ async function visit(event: MouseEvent<HTMLAnchorElement>) {
         `#roadmap .landmark[href="#${source}"]`,
       )
     : link;
-  const target = document.getElementById(href.slice(1));
-  if (!landmark?.animate || !target) return;
+  const target = href.startsWith("#")
+    ? document.getElementById(href.slice(1))
+    : null;
+  if (!landmark?.animate || (href.startsWith("#") && !target)) return;
   event.preventDefault();
   if (document.querySelector(".map-curtain")) return;
   const curtain = document.createElement("div");
@@ -216,6 +255,10 @@ async function visit(event: MouseEvent<HTMLAnchorElement>) {
       duration: reverse ? 210 : 290,
       fill: "both",
     }).finished;
+    if (!target) {
+      location.assign(href);
+      return;
+    }
     if (location.hash !== href) history.pushState(null, "", href);
     target.tabIndex = -1;
     const focus = reverse ? landmark : target;
@@ -272,14 +315,17 @@ export default function Roadmap() {
     H = mobile ? 950 : 660;
   const cx = W / 2,
     cy = H / 2;
-  const nodes = places.map(([name, href], i) => {
+  const nodes = places.map(([name, href, desktopX, desktopY], i) => {
     const dx = i % 2 ? 1 : -1;
-    const dy = i < 2 ? -1 : 1;
-    const x = cx + dx * (mobile ? 134 : 342);
-    const y = cy + dy * (mobile ? 245 : 166) + 28;
-    const path = mobile
-      ? `M${cx} ${cy}l${dx * 62} ${dy * 32}V${y - dy * 37}L${x} ${y}`
-      : `M${cx} ${cy}l${dx * 170} ${dy * 86}l${dx * 44} ${-dy * 22}L${x} ${y}`;
+    const dy = Math.floor(i / 2) - 1;
+    const x = mobile ? cx + dx * (dy ? 132 : 155) : desktopX;
+    const y = mobile ? cy + dy * 285 + 38 : desktopY;
+    const path =
+      dy === 0
+        ? `M${cx} ${cy}L${(cx + x) / 2} ${cy + 40}L${x} ${y}`
+        : mobile
+          ? `M${cx} ${cy}l${dx * 42} ${dy * 25}V${y - dy * 46}L${x} ${y}`
+          : `M${cx} ${cy}l${dx * 170} ${dy * 86}l${dx * 44} ${-dy * 22}L${x} ${y}`;
     return { name, href, x, y, path };
   });
   return (
@@ -382,7 +428,10 @@ export default function Roadmap() {
                 <Landmark id={name} />
               </g>
             </svg>
-            <span>{name}</span>
+            <span>
+              {name}
+              {!href.startsWith("#") && <i aria-hidden="true"> ↗</i>}
+            </span>
           </a>
         ))}
       </div>

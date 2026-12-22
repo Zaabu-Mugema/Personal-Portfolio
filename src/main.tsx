@@ -1,3 +1,4 @@
+import { github } from "./profileLinks";
 import Roadmap, { BackToRoadmap } from "./Roadmap";
 import Skills from "./Skills";
 import World from "./World";
@@ -26,7 +27,6 @@ import water from "../charity water.png";
 import intel from "../intel.png";
 import routine from "../RTB.png";
 
-const github = "https://github.com/Zaabu-Mugema";
 const email = "zaabudarin@gmail.com";
 const demos = "https://zaabu-kyabayinze.github.io/";
 const projects = [
