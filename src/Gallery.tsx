@@ -37,7 +37,7 @@ const featured = {
   tint: "#50ffab",
   stack: "React · Python · FastAPI · Wazuh · PostgreSQL",
   description:
-    "Investigate Windows security alerts, group repeated failures and save case notes. The interactive replay uses sample data.",
+    "Sentinel is an AI-powered Security Operations Center (SOC) dashboard that helps analysts monitor endpoints, investigate alerts, and identify suspicious behavior. It summarizes the evidence and recommends what to check next.",
   url: "https://zaabu-mugema.github.io/AI-Powerred-SOC-dashboard/",
   source: github + "/AI-Powerred-SOC-dashboard",
 } as const;
@@ -50,6 +50,17 @@ const projects = [
     stack: "JavaScript · NASA API",
     description:
       "Pick a date range and explore NASA’s Astronomy Picture of the Day archive as a gallery.",
+    about:
+      "I built NASA Explorer to make it easy to browse several days of astronomy images at once. Visitors choose a start and end date, and the app requests the matching entries from NASA’s Astronomy Picture of the Day API. A canvas animation adds a moving star field behind the gallery.",
+    features: [
+      "Date range selection",
+      "Gallery of daily astronomy images",
+      "Animated star field",
+      "Random space facts",
+    ],
+    technologies: "JavaScript · NASA APOD API · HTML Canvas · CSS",
+    demonstrates:
+      "I worked with date-based API requests, rendered a gallery from the response, and adapted the canvas animation to the browser window.",
     ...projectLinks("Nasa-Project"),
   },
   {
@@ -60,6 +71,17 @@ const projects = [
     stack: "JavaScript · Web Speech API",
     description:
       "Ask a beauty advisor about skincare and makeup by voice and get personalized recommendations.",
+    about:
+      "I designed a product advisor that starts with two questions about skin concerns and skin type. Those choices give the conversation a starting point. Visitors can then ask follow-up questions by typing or speaking and listen to the replies.",
+    features: [
+      "Skin type and concern questionnaire",
+      "Personalized product suggestions",
+      "Voice and text input",
+      "Spoken responses",
+    ],
+    technologies: "JavaScript · Web Speech API · HTML · CSS",
+    demonstrates:
+      "I combined a guided questionnaire with conversational UI, speech recognition, and text-to-speech playback.",
     ...projectLinks("L-oreal-Chatbot"),
   },
   {
@@ -70,6 +92,17 @@ const projects = [
     stack: "Web game · JavaScript",
     description:
       "A browser game about access to clean water, built during the Global Career Accelerator program.",
+    about:
+      "I created Water Drop during the Global Career Accelerator program to introduce the issue of clean water access through play. Players race the clock to collect blue drops while avoiding polluted water. After a round they can check their score and learn more about charity: water’s work.",
+    features: [
+      "Timed rounds and live scoring",
+      "Clean and polluted water targets",
+      "Bonus rounds and level statistics",
+      "Locally saved high scores",
+    ],
+    technologies: "JavaScript · HTML · CSS · Bootstrap · Web Storage",
+    demonstrates:
+      "I used timers, collision checks, and score updates to manage the game loop. Browser storage keeps high scores available between visits.",
     ...projectLinks("Charity-Water-Game"),
   },
   {
@@ -80,6 +113,17 @@ const projects = [
     stack: "HTML · CSS",
     description:
       "Explore the milestones in Intel’s sustainability efforts through a visual timeline.",
+    about:
+      "I built a visual timeline that puts Intel’s processor milestones alongside its environmental goals. Each entry pairs a year with a short explanation, so visitors can explore how the company’s technology and sustainability priorities changed over time.",
+    features: [
+      "Year-labeled milestone cards",
+      "Processor history",
+      "Environmental milestones",
+      "Section navigation",
+    ],
+    technologies: "HTML · CSS · Bootstrap",
+    demonstrates:
+      "I organized historical material into a navigable timeline and used typography, spacing, and a responsive layout to make the entries easy to scan.",
     ...projectLinks("intel-project-2"),
   },
   {
@@ -90,6 +134,17 @@ const projects = [
     stack: "JavaScript · CSS",
     description:
       "Choose a skin type and concerns to build a step-by-step routine from cleanser to moisturizer.",
+    about:
+      "I built a routine planner for visitors who want to understand how their products fit together. They can browse the catalog by category, gather products in a selection list, and generate a routine. A guided quiz helps visitors who are unsure where to start.",
+    features: [
+      "Product category filters",
+      "Guided skincare quiz",
+      "Saved product selections",
+      "Step-by-step routine generation",
+    ],
+    technologies: "JavaScript · HTML · CSS · Web Storage",
+    demonstrates:
+      "I connected catalog filtering, a multistep quiz, and persistent selections so visitors can return to their choices and refine a routine.",
     ...projectLinks("09-prj-loreal-routine-builder"),
   },
 ] as const;
@@ -623,7 +678,16 @@ export default function Gallery() {
                   {selected.title}
                   <b>.</b>
                 </h2>
-                <Tags stack={selected.stack} />
+                <div className="study-technologies">
+                  <small>Technologies</small>
+                  <Tags
+                    stack={
+                      selected.slug === "sentinel"
+                        ? "React.js · Python · FastAPI · PostgreSQL · Wazuh · OpenAI API · Ubuntu Linux · Windows · VirtualBox"
+                        : selected.technologies
+                    }
+                  />
+                </div>
               </div>
               <div>
                 <p>{selected.description}</p>
@@ -633,7 +697,19 @@ export default function Gallery() {
             {selected.slug === "sentinel" ? (
               <SentinelStudy screenshot={selected.image} />
             ) : (
-              <img src={selected.image} alt={selected.title + " interface"} />
+              <div className="project-study">
+                <h3>About the project</h3>
+                <p>{selected.about}</p>
+                <img src={selected.image} alt={selected.title + " interface"} />
+                <h3>Key features</h3>
+                <ul className="study-features">
+                  {selected.features.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
+                <h3>What this project demonstrates</h3>
+                <p>{selected.demonstrates}</p>
+              </div>
             )}
           </div>
         )}

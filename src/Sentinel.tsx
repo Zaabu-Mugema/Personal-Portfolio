@@ -238,34 +238,82 @@ export function SentinelFeature({
 
 export function SentinelStudy({ screenshot }: { screenshot: string }) {
   return (
-    <div className="sentinel-study">
-      <h3>When do failed sign-ins become a case?</h3>
+    <div className="project-study">
+      <h3>About the project</h3>
       <p>
-        A single failed sign-in could be a typo. Nine failures from one source
-        in a few seconds deserve a closer look. I wanted an analyst to see that
-        pattern without losing the individual records behind it.
+        I designed and developed Sentinel to simulate the work of a Security
+        Operations Center. The challenge was deciding which events belong
+        together when an analyst has hundreds of alerts to review.
+      </p>
+      <p>
+        Take a failed Windows sign-in. One failure could be a typo. Nine
+        failures from the same source against the same account in a few seconds
+        deserve a closer look. I wanted analysts to see that pattern and still
+        be able to inspect each event behind it.
       </p>
       <img
         src={screenshot}
         alt="Sentinel security overview with alert counts and activity history"
       />
-      <h3>How the dashboard works</h3>
+      <h3>How I built Sentinel</h3>
       <div className="study-flow">
-        {["Windows", "Wazuh", "FastAPI", "React"].map((name) => (
+        {["Windows", "Wazuh on Ubuntu", "FastAPI", "React.js"].map((name) => (
           <span key={name}>{name}</span>
         ))}
       </div>
       <p>
-        Wazuh collects Windows security events. My Python service turns its
-        alerts into searchable records for the React dashboard. Analysts can
-        group related failures, review the evidence, and save case notes in
-        PostgreSQL.
+        I set up an Ubuntu virtual machine in VirtualBox and integrated Wazuh to
+        collect security events from Windows endpoints. I built a React.js
+        dashboard where analysts can monitor endpoint activity, review alerts,
+        and manage investigations in one place.
       </p>
       <p>
-        Before asking for an AI assessment, the analyst can inspect the fields
-        proposed for a single OpenAI request. The offline demo uses a saved,
-        analyst-written assessment.
+        My Python backend uses FastAPI to connect the dashboard to the
+        monitoring services through a REST API. PostgreSQL stores investigation
+        cases and analyst notes so the reasoning behind each decision stays with
+        the case.
       </p>
+      <h3>Where AI fits into the investigation</h3>
+      <p>
+        I integrated the OpenAI API to summarize alerts, explain why activity
+        might be suspicious, and recommend follow-up checks. The analyst can
+        inspect the fields before sending a request and decides how to act on
+        the response. The offline demo uses a saved, analyst-written assessment.
+      </p>
+      <h3>Why the timestamps mattered</h3>
+      <p>
+        While troubleshooting virtual machine networking, API connectivity, and
+        server synchronization, I found that the clocks on my Ubuntu VM and
+        Windows endpoint were out of sync. That made it difficult to tell which
+        events happened together. I corrected the clock mismatch so I could
+        compare timestamps and correlate events across the two systems.
+      </p>
+      <h3>Key features</h3>
+      <ul className="study-features">
+        {[
+          "Centralized security monitoring dashboard",
+          "Wazuh event collection and monitoring",
+          "Windows endpoint activity monitoring",
+          "Suspicious activity and failed-login investigation",
+          "AI-generated alert summaries",
+          "Suggested investigation steps from the OpenAI API",
+          "Incident and case management",
+          "Investigation notes stored in PostgreSQL",
+          "Python backend with a FastAPI REST API",
+          "Analyst review of evidence and AI requests",
+        ].map((feature) => (
+          <li key={feature}>{feature}</li>
+        ))}
+      </ul>
+      <h3>What this project demonstrates</h3>
+      <p>
+        Sentinel brings together my interests in software engineering, AI, and
+        cybersecurity. I practiced security monitoring, SIEM integration,
+        endpoint detection, and incident investigation while building the full
+        stack. The project also required REST API development, database
+        management, AI integration, Linux administration, and infrastructure
+        troubleshooting.
+      </p>{" "}
       <h3>Two signals in one timeline</h3>
       <p>
         Windows event 4625 describes a failed sign-in. Wazuh rules describe how
