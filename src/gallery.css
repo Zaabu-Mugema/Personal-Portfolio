@@ -18,7 +18,7 @@
   isolation: isolate;
   container-type: inline-size;
   justify-items: center;
-  padding: 68px 0 42px;
+  padding: 82px 0 58px;
   overflow: clip;
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -26,8 +26,8 @@
   mask-image: linear-gradient(
     90deg,
     transparent,
-    #000 6%,
-    #000 94%,
+    #000 3%,
+    #000 97%,
     transparent
   );
 }
@@ -45,7 +45,7 @@
   mask-image: linear-gradient(transparent, black 15%, black 85%, transparent);
 }
 .work-grid {
-  --size: min(74vw, clamp(290px, 32vw, 430px));
+  --size: 28.5cqw;
   --radius: calc(var(--size) * 1.23);
   --spin: var(--rotation, 0deg);
 }
@@ -106,7 +106,7 @@
 }
 
 .orbit-line {
-  width: min(95%, calc(var(--size) * 2.65));
+  width: 90%;
   height: 43%;
   border: 1px solid var(--glow);
   transform: rotate(-6deg);
@@ -134,10 +134,14 @@
   position: relative;
   pointer-events: none;
   --angle: calc(var(--longitude) + var(--spin));
-  /* Compensate for perspective crowding as cards round the sides. */
+  /* Fit the projected edges to the gallery while keeping the globe full size. */
+  --travel: 30cqw;
+  --shrink: 0.42;
+  --falloff: 4;
+  --recession: calc(var(--shrink) * pow(abs(var(--lateral)), var(--falloff)));
   --lateral: sin(var(--angle));
   --x: calc(
-    var(--size) * var(--lateral) * (1.1 + 0.96 * pow(var(--lateral), 6))
+    var(--travel) * var(--lateral) * (1.06 + 0.59 * pow(var(--lateral), 4))
   );
   --camera: calc(var(--size) * 3.5);
   --y: calc(var(--radius) * (sin(12deg) * cos(var(--angle)) - 0.21));
@@ -176,7 +180,8 @@
   inset: 0;
   pointer-events: auto;
   transform: perspective(var(--camera))
-    translate3d(var(--x), var(--y), var(--z)) rotateY(var(--face));
+    translate3d(var(--x), var(--y), var(--z)) rotateY(var(--face))
+    scale(calc(1 - var(--recession)));
 }
 .orbit-slot[data-side="left"] {
   --side: -1;
@@ -204,7 +209,8 @@
     )
     rotateY(
       calc(var(--face) * var(--rest) - var(--side) * 34deg * var(--retreat))
-    );
+    )
+    scale(calc(1 - var(--recession) * var(--rest)));
   transition:
     --project-lift var(--lift-time) cubic-bezier(0.22, 0.68, 0.24, 1),
     --retreat var(--lift-time) cubic-bezier(0.22, 0.68, 0.24, 1),
@@ -232,9 +238,20 @@
   --retreat: 1;
   filter: brightness(0.65) saturate(0.65) blur(1.5px);
 }
-@media (max-width: 650px) {
-  .work-grid {
-    --radius: calc(var(--size) * 0.94);
+@container (max-width: 700px) {
+  .orbit-slot {
+    --size: 40cqw;
+    --travel: 31.5cqw;
+    --shrink: 0.67;
+    --falloff: 1.75;
+  }
+}
+@container (max-width: 510px) {
+  .orbit-slot {
+    --size: 51cqw;
+    --travel: 33cqw;
+    --shrink: 0.83;
+    --falloff: 0.9;
   }
 }
 .orbit-slot[data-raised="false"] article:not([data-offset="0"]) .work-slab {
@@ -605,7 +622,7 @@ html:has(.project-page[open]) {
 }
 @media (max-width: 740px) {
   .work-grid {
-    padding-block: 58px 40px;
+    padding-block: 76px 60px;
   }
   .work-slab:before {
     transform: translate3d(-10px, 11px, -25px);
@@ -643,9 +660,6 @@ html:has(.project-page[open]) {
     margin-top: 12px;
     padding-block: 5px 7px;
   }
-  .work-grid {
-    --size: min(74vw, clamp(286px, 30vw, 380px));
-  }
 }
 
 @media (max-width: 420px) {
@@ -660,5 +674,56 @@ html:has(.project-page[open]) {
   .carousel-controls > span {
     position: absolute;
     clip-path: inset(50%);
+  }
+}
+
+@container (max-width: 950px) {
+  .work-card {
+    --pad: 12px;
+  }
+  .work-open {
+    padding: 7px 7px 0;
+  }
+  .work-open h3 {
+    font-size: clamp(17px, 2.8cqw, 23px);
+    margin: 14px 5px 10px;
+    gap: 5px;
+  }
+  .work-open h3 span {
+    font-size: 11px;
+  }
+  .work-open .tech-tags {
+    gap: 4px;
+    margin-inline: 5px;
+  }
+  .work-open .tech-tags span {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .work-card .work-links {
+    gap: 5px;
+    margin-top: 12px;
+    padding-block: 4px;
+  }
+  .work-card .work-links a {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .explore {
+    font-size: 10px;
+    gap: 4px;
+    padding: 8px 10px;
+  }
+}
+@container (max-width: 410px) {
+  .work-card .work-links a svg,
+  .work-open h3 span {
+    display: none;
+  }
+  .work-card .work-links a {
+    font-size: 11px;
+  }
+  .work-open .tech-tags span {
+    font-size: 10px;
   }
 }
