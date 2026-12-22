@@ -1,37 +1,237 @@
+#projects > h2 {
+  margin-bottom: 0;
+}
 #projects {
-  padding-top: clamp(32px, 4vw, 65px);
+  padding-block: clamp(22px, 3vh, 46px) 48px;
+}
+.carousel {
+  margin-inline: -5%;
+  position: relative;
+}
+.carousel:focus-visible {
+  outline: 1px solid var(--line);
+  outline-offset: 3px;
 }
 .work-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(62px, 6vw, 92px) clamp(34px, 4vw, 68px);
   position: relative;
+  display: grid;
   isolation: isolate;
-  padding: 20px 4px 54px 12px;
+  justify-items: center;
+  padding: 68px 0 42px;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+}
+.work-grid:active {
+  cursor: grabbing;
 }
 .work-grid:before {
   content: "";
   position: absolute;
-  z-index: -1;
-  inset: -40px -4vw 0;
+  inset: 0;
   pointer-events: none;
   background:
-    url("./constellation.svg") center top / 680px 440px repeat,
-    radial-gradient(ellipse at center, #11383d66, transparent 70%);
-  mask-image: linear-gradient(transparent, black 9%, black 93%, transparent);
+    url("./constellation.svg") center/680px 440px repeat,
+    radial-gradient(ellipse at center, #11383d99, transparent 70%);
+  mask-image: linear-gradient(transparent, black 15%, black 85%, transparent);
 }
-@media (min-width: 1180px) {
-  .work-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .work-open h3 {
-    font-size: clamp(24px, 2vw, 32px);
-  }
+.work-grid {
+  --size: min(74vw, clamp(290px, 32vw, 430px));
+  --radius: calc(var(--size) * 1.23);
+  --spin: calc(var(--rotation) + var(--pull, 0deg));
+  --sweep: 0.76s cubic-bezier(0.24, 0.74, 0.24, 1);
+}
+.orbital-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  pointer-events: none;
+}
+.project-globe,
+.orbit-line {
+  grid-area: 1/1;
+  position: relative;
+  border-radius: 50%;
+}
+.project-globe {
+  height: 98%;
+  aspect-ratio: 1;
+  border: 1px solid #64ffd991;
+  background:
+    radial-gradient(circle at 38% 22%, #1d82784d, transparent 50%),
+    radial-gradient(circle, #03221caa 44%, #063941b0 80%);
+  box-shadow:
+    inset 0 0 34px #39ffce4d,
+    0 0 32px #32efc42b;
+  transform: rotateZ(-16deg) rotateX(-12deg);
+  transform-style: preserve-3d;
+}
+.meridians,
+.meridians > i,
+.meridians > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform-style: preserve-3d;
+}
+.meridians {
+  transform: rotateY(var(--spin));
+  transition: transform var(--sweep);
+}
+.meridians > i {
+  border: 1px solid #50ffce59;
+}
+.meridians > span:before {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 6px 3px currentColor,
+    0 0 18px 5px currentColor;
+  transform: translate(-50%, -50%);
+}
+
+.orbit-line {
+  width: min(95%, calc(var(--size) * 2.65));
+  height: 43%;
+  border: 1px solid var(--glow);
+  transform: rotate(-6deg);
+  box-shadow:
+    0 0 10px #50ffab35,
+    inset 0 0 12px #50ffab35;
+  opacity: 0.65;
+  transition: border-color 0.5s;
 }
 .work-grid article {
-  perspective: 1050px;
+  grid-area: 1/1;
   display: grid;
+  width: var(--size);
   min-width: 0;
+  perspective: 1100px;
+  --angle: calc(var(--longitude) + var(--spin));
+  --face: 0deg;
+  /* Orbit the globe, then counter-rotate the front so the text stays readable. */
+  transform: perspective(1050px) translateY(calc(var(--radius) * -0.21))
+    translateZ(calc(-1 * var(--radius))) rotateX(-12deg) rotateY(var(--angle))
+    translateZ(var(--radius)) rotateY(calc(-1 * var(--angle))) rotateX(12deg)
+    rotateY(var(--face));
+  transition:
+    transform var(--sweep),
+    opacity 0.46s,
+    filter 0.46s;
+}
+.work-grid article[data-offset="0"] {
+  z-index: 3;
+}
+.work-grid article:not([data-offset="0"]) {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  filter: brightness(0.63) saturate(0.82);
+}
+.work-grid article:is([data-offset="-1"], [data-offset="1"]) {
+  --face: -32deg;
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 2;
+}
+.work-grid article[data-offset="-1"] {
+  --face: 32deg;
+}
+.work-grid[style*="--pull"] article,
+.work-grid[style*="--pull"] .meridians {
+  transition-duration: 0.09s;
+}
+.work-grid article:not([data-offset="0"]) .work-slab {
+  pointer-events: none;
+}
+.work-grid article:not([data-offset="0"]) .explore {
+  opacity: 0;
+}
+.work-grid article[data-offset="0"] .work-card {
+  box-shadow:
+    inset 0 0 24px var(--soft),
+    inset 0 1px 2px white,
+    0 0 10px var(--rim),
+    0 0 44px var(--soft);
+}
+.work-grid article[data-offset="0"]:before {
+  content: "";
+  position: absolute;
+  inset: 94% 6% -10%;
+  background: radial-gradient(ellipse, var(--tint), transparent 70%);
+  opacity: 0.45;
+  filter: blur(14px);
+}
+.carousel-controls,
+.project-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.carousel-controls {
+  gap: clamp(10px, 2vw, 25px);
+  font:
+    14px Consolas,
+    monospace;
+  color: #a6bfb7;
+}
+.carousel-controls > button {
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+  background: #071711;
+}
+.carousel-controls > button:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  box-shadow: 0 0 14px #50ffab33;
+}
+.project-dots button {
+  justify-content: center;
+  width: 22px;
+  height: 44px;
+}
+.project-dots button:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 8px;
+  background: #527065;
+  transition: width 0.24s;
+}
+.project-dots button[aria-current]:before,
+.project-dots button:hover:before {
+  background: var(--accent);
+  box-shadow: 0 0 10px #50ffab77;
+}
+.project-dots button[aria-current]:before {
+  width: 18px;
+}
+.spoken-title {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 .work-slab,
 .work-detail {
@@ -41,7 +241,7 @@
   display: grid;
   position: relative;
   transform-style: preserve-3d;
-  transform: rotateX(10deg) rotateY(16deg) rotateZ(-4deg);
+  transform: rotateX(4deg);
   transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
   border-radius: 18px;
   --rim: color-mix(in srgb, var(--tint) 65%, transparent);
@@ -264,12 +464,11 @@
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .work-grid article:hover {
-    z-index: 3;
+  .work-grid article:is([data-offset="-1"], [data-offset="1"]):hover {
+    filter: brightness(0.84);
   }
-  .work-grid article:hover .work-slab {
-    transform: translateZ(28px) rotateX(5deg) rotateY(8deg) rotateZ(-2deg)
-      var(--tilt, rotateX(0deg));
+  .work-grid article[data-offset="0"]:hover .work-slab {
+    transform: translateZ(12px) rotateX(2deg) var(--tilt, rotateX(0deg));
     transition: transform 0.21s ease-out;
   }
   .work-open:hover img {
@@ -328,11 +527,7 @@ html:has(.project-page[open]) {
 }
 @media (max-width: 740px) {
   .work-grid {
-    padding-inline: 16px 8px;
-    row-gap: 48px;
-  }
-  .work-slab {
-    transform: rotateX(6deg) rotateY(9deg) rotateZ(-2deg);
+    padding-block: 58px 40px;
   }
   .work-slab:before {
     transform: translate3d(-10px, 11px, -25px);
@@ -340,7 +535,6 @@ html:has(.project-page[open]) {
   .work-slab:after {
     transform: translate3d(-5px, 5px, -12px);
   }
-  .work-grid,
   .work-overview {
     grid-template-columns: 1fr;
   }
@@ -353,9 +547,25 @@ html:has(.project-page[open]) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .meridians,
+  .work-grid article,
+  .project-dots button:before,
   .work-slab,
   .explore,
   .work-open img {
     transition: none;
+  }
+}
+
+@media (max-height: 820px) {
+  .work-open h3 {
+    margin-block: 14px 10px;
+  }
+  .work-card .work-links {
+    margin-top: 12px;
+    padding-block: 5px 7px;
+  }
+  .work-grid {
+    --size: min(74vw, clamp(286px, 30vw, 380px));
   }
 }

@@ -133,6 +133,86 @@ function fromHash() {
 
 export default function Gallery() {
   const [selected, select] = useState(fromHash);
+  const [turn, setTurn] = useState(() =>
+    Math.max(
+      0,
+      projects.findIndex((p) => p === selected),
+    ),
+  );
+  const stage = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; id: number } | null>(null);
+  const dragged = useRef(false);
+  // Keep the rotation continuous when crossing the last/first project.
+  const active = ((turn % projects.length) + projects.length) % projects.length;
+  const degrees = 360 / projects.length;
+  function step(delta: number) {
+    setTurn((current) => current + delta);
+  }
+  function distanceTo(i: number) {
+    const gap = (i - active + projects.length) % projects.length;
+    return gap > projects.length / 2 ? gap - projects.length : gap;
+  }
+  useLayoutEffect(() => {
+    const el = stage.current!;
+    let last = 0,
+      distance = 0,
+      locked = false;
+    function wheel(event: WheelEvent) {
+      const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+      if (
+        !dx ||
+        event.ctrlKey ||
+        (!event.shiftKey && Math.abs(dx) < Math.abs(event.deltaY))
+      )
+        return;
+      event.preventDefault();
+      if (
+        event.timeStamp - last > 140 ||
+        Math.sign(dx) !== Math.sign(distance)
+      ) {
+        locked = false;
+        distance = 0;
+      }
+      last = event.timeStamp;
+      distance += dx * (event.deltaMode === 0 ? 1 : 32);
+      if (!locked && Math.abs(distance) > 28) {
+        step(Math.sign(distance));
+        locked = true;
+      }
+    }
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, []);
+  function trackDrag(e: PointerEvent<HTMLDivElement>) {
+    const start = drag.current;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x,
+      dy = e.clientY - start.y;
+    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+      drag.current = null;
+      return;
+    }
+    if (Math.abs(dx) > 8) {
+      dragged.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      e.currentTarget.style.setProperty(
+        "--pull",
+        Math.max(-48, Math.min(48, dx * 0.22)) + "deg",
+      );
+    }
+  }
+  function endDrag(e: PointerEvent<HTMLDivElement>) {
+    const start = drag.current;
+    if (start && start.id !== e.pointerId) return;
+    drag.current = null;
+    e.currentTarget.style.removeProperty("--pull");
+    if (!start || e.type === "pointercancel") return;
+    const dx = start.x - e.clientX;
+    if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(start.y - e.clientY)) {
+      dragged.current = true;
+      step(Math.sign(dx));
+    }
+  }
   const dialog = useRef<HTMLDialogElement>(null);
   const origin = useRef<HTMLAnchorElement | null>(null);
   useLayoutEffect(() => {
@@ -187,54 +267,163 @@ export default function Gallery() {
       <h2>
         Selected work<b>.</b>
       </h2>
-      <div className="work-grid">
-        {projects.map((p, i) => (
-          <article
-            key={p.slug}
-            style={{ "--tint": p.tint } as CSSProperties}
-            onPointerMove={tilt}
-            onPointerLeave={(e) =>
-              e.currentTarget.style.removeProperty("--tilt")
+      <div
+        className="carousel"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Selected projects"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            step(e.key === "ArrowRight" ? 1 : -1);
+            if (stage.current?.contains(e.target as Node))
+              e.currentTarget.focus({ preventScroll: true });
+          }
+        }}
+      >
+        <div
+          className="work-grid"
+          style={
+            {
+              "--rotation": -turn * degrees + "deg",
+              "--glow": projects[active].tint,
+            } as CSSProperties
+          }
+          ref={stage}
+          onDragStart={(e) => e.preventDefault()}
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return;
+            dragged.current = false;
+            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          }}
+          onPointerMove={trackDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onPointerLeave={(e) => {
+            if (!e.currentTarget.hasPointerCapture(e.pointerId))
+              drag.current = null;
+          }}
+          onClickCapture={(e) => {
+            if (dragged.current && e.detail) {
+              e.preventDefault();
+              e.stopPropagation();
             }
-          >
-            <div className="work-slab">
-              <div className="work-card">
-                <a
-                  className="work-open"
-                  href={"#project/" + p.slug}
-                  aria-label={"Explore project " + p.title}
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)
-                      return;
-                    e.preventDefault();
-                    origin.current = e.currentTarget;
-                    history.pushState(
-                      { gallery: true },
-                      "",
-                      e.currentTarget.hash,
-                    );
-                    select(p);
-                  }}
-                >
-                  <div className="work-art">
-                    <div className="work-window">
-                      <img loading="lazy" src={p.image} alt="" />
-                    </div>
-                    <span className="explore">
-                      Explore project <ArrowRight size={18} />
-                    </span>
-                  </div>
-                  <h3>
-                    {p.title}
-                    <span>0{i + 1}</span>
-                  </h3>
-                  <Tags stack={p.stack} />
-                </a>
-                <Links project={p} />
+          }}
+        >
+          <div className="orbital-scene" aria-hidden="true">
+            <div className="orbit-line" />
+            <div className="project-globe">
+              <div className="meridians">
+                {Array.from({ length: 15 }, (_, i) => (
+                  <i key={i} style={{ transform: `rotateY(${12 * i}deg)` }} />
+                ))}
+                {Array.from({ length: 11 }, (_, i) => {
+                  const lat = ((i - 5) * Math.PI) / 12;
+                  return (
+                    <i
+                      key={"lat" + i}
+                      style={{
+                        transform: `translateY(${50 * Math.sin(lat)}%) rotateX(90deg) scale(${Math.cos(lat)})`,
+                      }}
+                    />
+                  );
+                })}
+                {projects.map((p, i) => (
+                  <span
+                    key={p.slug}
+                    style={{
+                      transform: `rotateY(${i * degrees}deg) rotateZ(${i % 2 ? 54 : -62}deg)`,
+                      color: p.tint,
+                    }}
+                  />
+                ))}
               </div>
             </div>
-          </article>
-        ))}
+          </div>
+          {projects.map((p, i) => {
+            const offset = distanceTo(i);
+            return (
+              <article
+                key={p.slug}
+                data-offset={offset}
+                aria-hidden={offset !== 0}
+                onClick={() => {
+                  if (offset) step(offset);
+                }}
+                style={
+                  {
+                    "--tint": p.tint,
+                    "--longitude": i * degrees + "deg",
+                  } as CSSProperties
+                }
+                onPointerMove={offset === 0 ? tilt : undefined}
+                onPointerLeave={(e) =>
+                  e.currentTarget.style.removeProperty("--tilt")
+                }
+              >
+                <div className="work-slab" inert={offset !== 0}>
+                  <div className="work-card">
+                    <a
+                      className="work-open"
+                      href={"#project/" + p.slug}
+                      aria-label={"Explore project " + p.title}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)
+                          return;
+                        e.preventDefault();
+                        origin.current = e.currentTarget;
+                        history.pushState(
+                          { gallery: true },
+                          "",
+                          e.currentTarget.hash,
+                        );
+                        select(p);
+                      }}
+                    >
+                      <div className="work-art">
+                        <div className="work-window">
+                          <img loading="lazy" src={p.image} alt="" />
+                        </div>
+                        <span className="explore">
+                          Explore project <ArrowRight size={18} />
+                        </span>
+                      </div>
+                      <h3>
+                        {p.title}
+                        <span>0{i + 1}</span>
+                      </h3>
+                      <Tags stack={p.stack} />
+                    </a>
+                    <Links project={p} />
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <div className="carousel-controls">
+          <button aria-label="Previous project" onClick={() => step(-1)}>
+            <ArrowLeft size={20} />
+          </button>
+          <div className="project-dots">
+            {projects.map((p, i) => (
+              <button
+                key={p.slug}
+                aria-label={"Show " + p.title}
+                aria-current={active === i ? "true" : undefined}
+                onClick={() => step(distanceTo(i))}
+              />
+            ))}
+          </div>
+          <span aria-live="polite" aria-atomic="true">
+            <span className="spoken-title">{projects[active].title}, </span>
+            <b>0{active + 1}</b> / 0{projects.length}
+          </span>
+          <button aria-label="Next project" onClick={() => step(1)}>
+            <ArrowRight size={20} />
+          </button>
+        </div>
       </div>
       <dialog
         className="project-page"
