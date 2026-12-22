@@ -1,4 +1,4 @@
-import { github } from "./profileLinks";
+import { github, newTab } from "./profileLinks";
 import Roadmap, { BackToRoadmap } from "./Roadmap";
 import Skills from "./Skills";
 import World from "./World";
@@ -374,7 +374,7 @@ function App() {
           <div className="grid">
             {projects.map(([title, image, stack, description, url], i) => (
               <article key={title}>
-                <a href={url}>
+                <a href={url} {...newTab}>
                   <div className="shot">
                     <img src={image} loading="lazy" alt="" />
                   </div>
@@ -387,6 +387,7 @@ function App() {
                 {i === 0 && (
                   <a
                     className="source"
+                    {...newTab}
                     href={github + "/AI-Powerred-SOC-dashboard"}
                   >
                     View source <ArrowUpRight size={16} />
